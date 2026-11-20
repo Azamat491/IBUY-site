@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IBUY — интернет-магазин</title>
+  <meta name="description" content="IBUY — техника и гаджеты с быстрой доставкой.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="logo">I<span>BUY</span></a>
+      <nav class="nav" id="nav">
+        <a href="#catalog">Каталог</a>
+        <a href="#benefits">Почему мы</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <div class="header__actions">
+        <button class="cart-btn" id="cartOpen" aria-label="Открыть корзину">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+          <span class="cart-btn__count" id="cartCount">0</span>
+        </button>
+        <button class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero__inner">
+        <div class="hero__text">
+          <span class="badge">Новинки сезона</span>
+          <h1>Покупайте умно.<br>Покупайте в <span class="accent">IBUY</span>.</h1>
+          <p>Смартфоны, ноутбуки, наушники и аксессуары по честным ценам. Доставим за 1–2 дня по всей стране.</p>
+          <div class="hero__buttons">
+            <a href="#catalog" class="btn btn--primary">Перейти в каталог</a>
+            <a href="#benefits" class="btn btn--ghost">Узнать больше</a>
+          </div>
+          <ul class="hero__stats">
+            <li><strong>10 000+</strong><span>довольных клиентов</span></li>
+            <li><strong>1–2 дня</strong><span>доставка</span></li>
+            <li><strong>12 мес.</strong><span>гарантия</span></li>
+          </ul>
+        </div>
+        <div class="hero__visual" aria-hidden="true">
+          <div class="blob"></div>
+          <div class="hero__card hero__card--1">📱</div>
+          <div class="hero__card hero__card--2">💻</div>
+          <div class="hero__card hero__card--3">🎧</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog" id="catalog">
+      <div class="container">
+        <div class="section-head">
+          <h2>Каталог</h2>
+          <input type="search" id="search" class="search" placeholder="Поиск товаров…" aria-label="Поиск">
+        </div>
+        <div class="filters" id="filters"></div>
+        <div class="products" id="products"></div>
+        <p class="empty" id="empty" hidden>Ничего не найдено. Попробуйте другой запрос.</p>
+      </div>
+    </section>
+
+    <section class="benefits" id="benefits">
+      <div class="container">
+        <h2>Почему выбирают IBUY</h2>
+        <div class="benefits__grid">
+          <div class="benefit"><div class="benefit__icon">🚚</div><h3>Быстрая доставка</h3><p>Курьером или в пункт выдачи за 1–2 дня.</p></div>
+          <div class="benefit"><div class="benefit__icon">🛡️</div><h3>Официальная гарантия</h3><p>Только оригинальная техника с гарантией до 12 месяцев.</p></div>
+          <div class="benefit"><div class="benefit__icon">💳</div><h3>Удобная оплата</h3><p>Картой онлайн, при получении или в рассрочку.</p></div>
+          <div class="benefit"><div class="benefit__icon">↩️</div><h3>Лёгкий возврат</h3><p>14 дней на возврат без лишних вопросов.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contacts" id="contacts">
+      <div class="container contacts__inner">
+        <div>
+          <h2>Остались вопросы?</h2>
+          <p>Оставьте заявку, и мы перезвоним в течение 15 минут.</p>
+          <ul class="contacts__list">
+            <li>📞 +7 (000) 000-00-00</li>
+            <li>✉️ info@ibuy.example</li>
+            <li>🕘 Ежедневно с 9:00 до 21:00</li>
+          </ul>
+        </div>
+        <form class="form" id="contactForm">
+          <input type="text" name="name" placeholder="Ваше имя" required>
+          <input type="tel" name="phone" placeholder="Телефон" required>
+          <textarea name="message" rows="3" placeholder="Сообщение (необязательно)"></textarea>
+          <button type="submit" class="btn btn--primary">Отправить заявку</button>
+          <p class="form__ok" id="formOk" hidden>Спасибо! Мы скоро свяжемся с вами.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <a href="#" class="logo">I<span>BUY</span></a>
+      <p>© <span id="year"></span> IBUY. Все права защищены.</p>
+    </div>
+  </footer>
+
+  <!-- Корзина -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="cart" id="cart" aria-label="Корзина">
+    <div class="cart__head">
+      <h3>Корзина</h3>
+      <button class="cart__close" id="cartClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="cart__items" id="cartItems"></div>
+    <div class="cart__foot">
+      <div class="cart__total"><span>Итого:</span><strong id="cartTotal">0 ₽</strong></div>
+      <button class="btn btn--primary btn--full" id="checkout">Оформить заказ</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
