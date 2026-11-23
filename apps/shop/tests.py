@@ -24,7 +24,7 @@ class ShopFlowTests(TestCase):
         self.assertEqual(self.p1.discount, 17)
 
     def test_pages_render(self):
-        for name, args in [("pages:home", []), ("shop:catalog", []), ("shop:brands", []), ("shop:collections", []),
+        for name, args in [("pages:home", []), ("shop:catalog", []), ("shop:brands", []),
                            ("leads:order", []), ("leads:sell", []), ("pages:faq", []), ("pages:delivery", []),
                            ("pages:size_guide", []), ("cart:detail", []), ("shop:product", [self.p1.slug])]:
             with self.subTest(name=name):

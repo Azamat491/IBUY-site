@@ -72,4 +72,4 @@ register("stagger", (el) => {
 
 // Имена, которые уже стоят в шаблонах и ждут GSAP-реализации.
 // Пока они ничего не делают (элементы просто видны).
-["hero-mark", "marquee", "page-title", "gallery", "drop"].forEach((name) => register(name, () => {}));
+["hero-mark", "marquee", "page-title", "gallery"].forEach((name) => register(name, () => {}));

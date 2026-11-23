@@ -1,4 +1,4 @@
-"""Демо-наполнение: вещи из постов канала @IBUYrussia, мерч и FAQ.
+"""Демо-наполнение: вещи из постов канала @IBUYrussia и FAQ.
 
     python manage.py seed_demo           # добавить (повторный запуск ничего не дублирует)
     python manage.py seed_demo --reset   # удалить товары/бренды/категории/FAQ и заполнить заново
@@ -12,7 +12,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from apps.pages.models import FaqItem
-from apps.shop.models import Brand, Category, Collection, Product, Variant
+from apps.shop.models import Brand, Category, Product, Variant
 
 CATEGORIES = [
     ("Футболки", "tee"), ("Лонгсливы", "longsleeve"), ("Худи", "hoodie"), ("Куртки", "jacket"),
@@ -72,12 +72,6 @@ ITEMS = [
     (976, "Alice Hollywood", "Cap", "Головные уборы", "One Size", "new", 15000, None, "", ""),
 ]
 
-MERCH = [
-    ("Футболка «404»", "Футболки", "tee", "Принт с тремя фото и кодом 404. Плотный хлопок, оверсайз."),
-    ("Зип-худи «Рыцарь и монах»", "Худи", "zip", "Графитовое зип-худи с принтом-иллюстрацией."),
-    ("Зип-худи «Mass Delusion»", "Худи", "zip", "Светлое зип-худи: MASS спереди, DELUSION на спине."),
-    ("Кошелёк-бифолд", "Аксессуары", "wallet", "Кожаный кошелёк с ручной декоративной строчкой. Минимальный дизайн с одной необычной деталью."),
-]
 
 FAQ = [
     ("Как купить вещь из наличия?",
@@ -107,7 +101,6 @@ class Command(BaseCommand):
             Product.objects.all().delete()
             Brand.objects.all().delete()
             Category.objects.all().delete()
-            Collection.objects.all().delete()
             FaqItem.objects.all().delete()
 
         cats = {}
@@ -127,26 +120,6 @@ class Command(BaseCommand):
             )
             Variant.objects.create(product=p, size=size, stock=40 if post == 1732 else 1)
             created += 1
-
-        col, _ = Collection.objects.get_or_create(
-            name="IBUY × =DDAPE",
-            defaults={
-                "subtitle": "Мерч, вдохновлённый азиатской культурой XXI века.",
-                "description": "Бренды-вдохновители — Maison Margiela и ERD. Чистый, графичный, почти технический дизайн: "
-                               "доставка идёт из азиатских стран, и мерч говорит на том же языке.",
-                "year": 2025,
-            },
-        )
-        for title, cat, sketch, desc in MERCH:
-            p, made = Product.objects.get_or_create(
-                title=title, collection=col,
-                defaults={"category": cats[cat], "sketch": sketch, "description": desc, "price": 0,
-                          "is_new": True, "status": Product.Status.SOON},
-            )
-            if made:
-                sizes = ["One Size"] if sketch == "wallet" else ["S", "M", "L", "XL", "XXL"]
-                for i, s in enumerate(sizes):
-                    Variant.objects.create(product=p, size=s, stock=0, sort_order=i)
 
         from django.conf import settings
         for i, (q, a, home) in enumerate(FAQ):

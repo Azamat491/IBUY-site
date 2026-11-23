@@ -3,7 +3,7 @@ from django.http import HttpResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
-from apps.shop.models import Brand, Collection, Product
+from apps.shop.models import Brand, Product
 from apps.shop.views import with_cards
 
 from .models import FaqItem
@@ -16,7 +16,6 @@ def home(request):
         "fresh": with_cards(available.order_by("-is_featured", "-created"))[:8],
         "sale": with_cards(available.filter(old_price__isnull=False))[:4],
         "brands": Brand.objects.filter(is_featured=True, products__isnull=False).distinct(),
-        "collection": Collection.objects.filter(is_active=True).first(),
         "faq": FaqItem.objects.filter(is_published=True, on_home=True)[:6],
         "stats": stats,
         "hero_bars": HERO_BARS,

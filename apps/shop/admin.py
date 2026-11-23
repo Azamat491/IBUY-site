@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import Brand, Category, Collection, Product, ProductImage, Variant
+from .models import Brand, Category, Product, ProductImage, Variant
 
 
 class VariantInline(admin.TabularInline):
@@ -27,14 +27,14 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = ("thumb", "full_title", "price_display", "sizes", "status", "is_published", "is_featured", "created")
     list_display_links = ("thumb", "full_title")
     list_editable = ("status", "is_published", "is_featured")
-    list_filter = ("status", "is_published", "category", "brand", "collection")
+    list_filter = ("status", "is_published", "category", "brand")
     search_fields = ("title", "brand__name", "description", "tg_post_id")
     autocomplete_fields = ("brand",)
     inlines = (VariantInline, ImageInline)
     actions = ("mark_sold", "mark_available")
     save_on_top = True
     fieldsets = (
-        (None, {"fields": ("brand", "title", "category", "collection", "description")}),
+        (None, {"fields": ("brand", "title", "category", "description")}),
         ("Цена", {"fields": (("price", "old_price"),)}),
         ("Состояние", {"fields": (("condition", "is_new"), "condition_note", "measurements")}),
         ("Публикация", {"fields": (("status", "is_published", "is_featured"), "tg_post_id", "sketch", "slug")}),
@@ -82,9 +82,3 @@ class CategoryAdmin(admin.ModelAdmin):
     list_editable = ("sort_order",)
     prepopulated_fields = {"slug": ("name",)}
 
-
-@admin.register(Collection)
-class CollectionAdmin(admin.ModelAdmin):
-    list_display = ("name", "year", "is_active", "sort_order")
-    list_editable = ("is_active", "sort_order")
-    prepopulated_fields = {"slug": ("name",)}

@@ -50,7 +50,7 @@
         </div>
 
         <p class="price{% if product.discount %} price--sale{% endif %}">
-          <span class="price__now">{% if product.is_soon and not product.price %}скоро в продаже{% else %}{{ product.price|rub }}{% endif %}</span>
+          <span class="price__now">{{ product.price|rub }}</span>
           {% if product.discount %}<s class="price__was"><span class="sr">было </span>{{ product.old_price|rub }}</s><span class="badge" style="position:static">−{{ product.discount }}%</span>{% endif %}
         </p>
 
@@ -82,11 +82,6 @@
             </div>
             {% if product.tg_post_id %}<a class="link" href="{{ TG_CHANNEL_URL }}/{{ product.tg_post_id }}" target="_blank" rel="noopener">фото и видео в канале →</a>{% endif %}
           </form>
-        {% elif product.is_soon %}
-          <div class="sold-note">
-            <p>Старт продаж объявим в канале. Подпишитесь, чтобы не пропустить дроп.</p>
-            <a class="btn btn--mint btn--sm" style="margin-top:12px" href="{{ TG_CHANNEL_URL }}" target="_blank" rel="noopener">@{{ TG_CHANNEL }}</a>
-          </div>
         {% else %}
           <div class="sold-note">
             <p>Эта вещь {{ product.get_status_display }}. Можем найти такую же под заказ.</p>

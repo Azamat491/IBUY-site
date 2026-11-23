@@ -1,11 +1,10 @@
 from django.conf import settings
 
-from apps.shop.models import Category, Collection
+from apps.shop.models import Category
 
 NAV = [
     ("shop:catalog", "наличие"),
     ("leads:order", "под заказ"),
-    ("shop:collections", "мерч"),
     ("leads:sell", "продать"),
     ("pages:faq", "вопросы"),
 ]
@@ -20,5 +19,4 @@ def site(request):
         "TG_ADMIN_URL": f"https://t.me/{ibuy['TG_ADMIN']}",
         "NAV": NAV,
         "nav_categories": Category.objects.all(),
-        "nav_collections": Collection.objects.filter(is_active=True),
     }

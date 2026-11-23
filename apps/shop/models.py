@@ -86,34 +86,6 @@ class Category(models.Model):
         return reverse("shop:category", args=[self.slug])
 
 
-class Collection(models.Model):
-    """Собственные коллекции и дропы, например IBUY × =DDAPE."""
-
-    name = models.CharField("название", max_length=120)
-    slug = models.SlugField(max_length=140, unique=True, blank=True)
-    subtitle = models.CharField("подзаголовок", max_length=200, blank=True)
-    description = models.TextField("описание", blank=True)
-    year = models.PositiveSmallIntegerField("год", null=True, blank=True)
-    cover = models.ImageField("обложка", upload_to="collections/", blank=True)
-    is_active = models.BooleanField("показывать на сайте", default=True)
-    sort_order = models.PositiveSmallIntegerField("порядок", default=0)
-
-    class Meta:
-        ordering = ("sort_order", "-year", "name")
-        verbose_name = "коллекция / дроп"
-        verbose_name_plural = "коллекции и дропы"
-
-    def __str__(self):
-        return self.name
-
-    def save(self, *args, **kwargs):
-        if not self.slug:
-            self.slug = unique_slug(self, self.name)
-        super().save(*args, **kwargs)
-
-    def get_absolute_url(self):
-        return reverse("shop:collection", args=[self.slug])
-
 
 class ProductQuerySet(models.QuerySet):
     def published(self):
@@ -122,15 +94,11 @@ class ProductQuerySet(models.QuerySet):
     def available(self):
         return self.published().filter(status=Product.Status.AVAILABLE)
 
-    def visible(self):
-        """Наличие + анонсы дропов."""
-        return self.published().filter(status__in=[Product.Status.AVAILABLE, Product.Status.SOON])
 
 
 class Product(models.Model):
     class Status(models.TextChoices):
         AVAILABLE = "available", "в наличии"
-        SOON = "soon", "скоро в продаже"
         RESERVED = "reserved", "забронировано"
         SOLD = "sold", "продано"
 
@@ -140,12 +108,9 @@ class Product(models.Model):
                               on_delete=models.SET_NULL, related_name="products")
     category = models.ForeignKey(Category, verbose_name="категория", null=True, blank=True,
                                  on_delete=models.SET_NULL, related_name="products")
-    collection = models.ForeignKey(Collection, verbose_name="коллекция", null=True, blank=True,
-                                   on_delete=models.SET_NULL, related_name="products",
-                                   help_text="Заполняйте только для собственного мерча и дропов")
     description = models.TextField("описание", blank=True)
 
-    price = models.PositiveIntegerField("цена, ₽", default=0, help_text="Для статуса «скоро в продаже» можно оставить 0")
+    price = models.PositiveIntegerField("цена, ₽")
     old_price = models.PositiveIntegerField("старая цена, ₽", null=True, blank=True,
                                             help_text="Если заполнено, товар показывается со скидкой")
 
@@ -209,10 +174,6 @@ class Product(models.Model):
         if imgs is not None:
             return imgs[0] if imgs else None
         return self.images.first()
-
-    @property
-    def is_soon(self):
-        return self.status == self.Status.SOON
 
     @property
     def is_available(self):

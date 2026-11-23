@@ -1,14 +1,14 @@
 from django.contrib.sitemaps import Sitemap
 from django.urls import reverse
 
-from apps.shop.models import Brand, Category, Collection, Product
+from apps.shop.models import Brand, Category, Product
 
 
 class StaticSitemap(Sitemap):
     changefreq = "weekly"
 
     def items(self):
-        return ["pages:home", "shop:catalog", "shop:brands", "shop:collections", "leads:order", "leads:sell",
+        return ["pages:home", "shop:catalog", "shop:brands", "leads:order", "leads:sell",
                 "pages:faq", "pages:delivery", "pages:about", "pages:contacts", "pages:size_guide"]
 
     def location(self, item):
@@ -38,5 +38,4 @@ SITEMAPS = {
     "products": ProductSitemap,
     "categories": SimpleSitemap(Category),
     "brands": SimpleSitemap(Brand),
-    "collections": SimpleSitemap(Collection, is_active=True),
 }

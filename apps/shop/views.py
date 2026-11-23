@@ -2,7 +2,7 @@ from django.core.paginator import Paginator
 from django.db.models import Count, F, Max, Min, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 
-from .models import Brand, Category, Collection, Product, ProductImage
+from .models import Brand, Category, Product, ProductImage
 
 PER_PAGE = 24
 SORTS = {
@@ -124,15 +124,3 @@ def brands(request):
         groups.setdefault(letter, []).append(b)
     return render(request, "shop/brands.html", {"groups": sorted(groups.items())})
 
-
-def collections(request):
-    return render(request, "shop/collections.html", {
-        "collections": Collection.objects.filter(is_active=True).annotate(n=Count("products"))
-        .order_by("sort_order", "-year", "name"),
-    })
-
-
-def collection_detail(request, slug):
-    collection = get_object_or_404(Collection, slug=slug, is_active=True)
-    products = with_cards(collection.products.visible().order_by("created"))
-    return render(request, "shop/collection.html", {"collection": collection, "products": products})

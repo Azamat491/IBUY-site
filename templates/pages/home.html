@@ -85,29 +85,6 @@
   </div>
 </section>
 
-{% if collection %}
-<section class="panel" data-animate="drop">
-  <div class="wrap">
-    <div class="corners"><span>IBUY</span><span>=DDAPE</span></div>
-    <div class="panel-body drop">
-      <div>
-        <p class="cap muted">собственный мерч · {{ collection.year|default:"" }}</p>
-        <h2 class="drop__title" style="margin-top:12px">{{ collection.name }}</h2>
-        {% if collection.subtitle %}<p class="lede" style="text-align:left;margin-top:16px">{{ collection.subtitle }}</p>{% endif %}
-        <div class="cta" style="justify-content:flex-start">
-          <a class="btn btn--mint" href="{{ collection.get_absolute_url }}">смотреть коллекцию</a>
-        </div>
-      </div>
-      <div class="drop__art" aria-hidden="true">
-        {% if collection.cover %}<div style="grid-column:1/-1;aspect-ratio:16/10;padding:0"><img src="{{ collection.cover.url }}" alt=""></div>
-        {% else %}<div>{% sketch "tee" %}</div><div>{% sketch "zip" %}</div>{% endif %}
-      </div>
-    </div>
-    <div class="corners corners--bottom"><span>мерч</span><span>{{ collection.year|default:"" }}</span></div>
-  </div>
-</section>
-{% endif %}
-
 <section class="panel mint">
   <div class="wrap">
     <div class="corners"><span>IBUY</span><span>代购 · 구매대행</span></div>
