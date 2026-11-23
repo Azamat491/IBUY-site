@@ -8,7 +8,8 @@
 - Запуск: `. .venv/bin/activate && DJANGO_DEBUG=1 python manage.py runserver`
 - Тесты: `DJANGO_DEBUG=1 python manage.py test apps`
 - Фронтенд: `cd frontend && npm run build` (результат коммитим в `static/dist/` — сайт должен работать без Node)
-- Демо-данные: `python manage.py seed_demo [--reset]`
+- Демо-данные: `python manage.py seed_demo [--reset]`, фото к ним: `python manage.py import_tg_photos`
+  (фото лежат в `media/`, он в .gitignore — на сервере команду запускают заново)
 
 ## Правила
 - Фирменный стиль: только токены из `frontend/src/styles/tokens.css` (мятный `--mint`, чёрный `--black`;

@@ -77,3 +77,20 @@ class ShopFlowTests(TestCase):
         })
         self.assertRedirects(r, reverse("leads:sell") + "?sent=1")
         self.assertEqual(Lead.objects.get().kind, Lead.Kind.SELL)
+
+
+class TelegramParseTests(TestCase):
+    def test_parse_page_collects_album_photos(self):
+        from apps.shop.management.commands.import_tg_photos import parse_page
+
+        html = (
+            '<div class="tgme_widget_message_wrap js-widget_message_wrap"><div data-post="IBUYrussia/10">'
+            '<a class="tgme_widget_message_photo_wrap grouped_media_wrap" style="width:1px;background-image:url(\'https://cdn1.telesco.pe/file/a.jpg\')"></a>'
+            '<a class="tgme_widget_message_photo_wrap grouped_media_wrap" style="background-image:url(\'https://cdn1.telesco.pe/file/b.jpg\')"></a>'
+            '<a class="tgme_widget_message_video_player" style="background-image:url(\'https://cdn1.telesco.pe/file/v.jpg\')"></a>'
+            '</div></div>'
+            '<div class="tgme_widget_message_wrap js-widget_message_wrap"><div data-post="IBUYrussia/11">текст</div></div>'
+        )
+        photos, ids = parse_page(html, "IBUYrussia")
+        self.assertEqual(photos, {10: ["https://cdn1.telesco.pe/file/a.jpg", "https://cdn1.telesco.pe/file/b.jpg"]})
+        self.assertEqual(ids, {10, 11})
