@@ -1,0 +1,5 @@
+<div class="field{% if full %} full{% endif %}">
+  <label for="{{ f.id_for_label }}">{{ f.label }}</label>
+  {{ f }}
+  {% if f.errors %}<ul class="errorlist" id="{{ f.auto_id }}-err">{% for e in f.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</div>

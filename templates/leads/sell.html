@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block page_id %}sell{% endblock %}
+{% block title %}Продать вещь: выкуп и реализация — IBUY{% endblock %}
+{% block description %}Выкупим вашу дизайнерскую вещь или возьмём её на реализацию в IBUY.{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>resale</span></div>
+    <div class="panel-body split">
+      <div>
+        <h1 class="display" data-animate="page-title">Продать вещь</h1>
+        <p class="cap muted">Выкупим вашу вещь сразу или возьмём её на реализацию и продадим через IBUY.</p>
+        <ol class="steps" style="margin-top:30px">
+          <li><span class="n">01 |</span><b>Опишите вещь</b><p>бренд, модель, размер, состояние и фото</p></li>
+          <li><span class="n">02 |</span><b>Получите оценку</b><p>предложим цену выкупа или условия реализации</p></li>
+          <li><span class="n">03 |</span><b>Передайте вещь</b><p>договоримся о передаче и расчёте</p></li>
+        </ol>
+      </div>
+      {% include "leads/_form.html" with cjk="resale × buyer" card_title="Ваша вещь" %}
+    </div>
+    <div class="corners corners--bottom"><span>выкуп и реализация</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+{% endblock %}

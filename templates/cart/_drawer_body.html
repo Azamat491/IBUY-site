@@ -1,0 +1,16 @@
+{% load ibuy %}
+{% if lines %}
+  <div class="drawer__lines">
+    {% for line in lines %}{% include "cart/_line.html" %}{% endfor %}
+  </div>
+  <div class="drawer__foot">
+    <div class="total"><span class="cap muted">итого</span><strong>{{ total|rub }}</strong></div>
+    <a class="btn btn--mint btn--block" href="{% url 'orders:checkout' %}">оформить заказ <span class="arr">→</span></a>
+    <a class="btn btn--ghost btn--block" href="{% url 'cart:detail' %}">открыть корзину</a>
+  </div>
+{% else %}
+  <div class="drawer__empty">
+    <p class="cap">В корзине пока пусто.</p>
+    <a class="btn btn--mint" href="{% url 'shop:catalog' %}">смотреть наличие</a>
+  </div>
+{% endif %}

@@ -1,0 +1,8 @@
+Django>=5.2,<5.3
+Pillow>=11
+whitenoise>=6.7
+python-dotenv>=1.0
+dj-database-url>=2.2
+gunicorn>=23
+# Для PostgreSQL на продакшене раскомментируйте:
+# psycopg[binary]>=3.2

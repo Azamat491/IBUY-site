@@ -1,0 +1,42 @@
+/* Дизайн-токены IBUY.
+   Основа — брендбук IBUY × =DDAPE: мятный + чёрный, подписи по углам,
+   технические чертежи, таблицы через «|». */
+:root {
+  --mint: #B0DED3;
+  --mint-deep: #9FCBC0;
+  --mint-soft: rgba(176, 222, 211, .12);
+  --black: #070707;
+  --coal: #111312;
+  --coal-2: #181B1A;
+  --white: #F3F6F5;
+  --grey: #8C9491;
+  --grey-2: #5E6663;
+  --danger: #FF8A7A;
+
+  --line-dark: rgba(243, 246, 245, .14);
+  --line-dark-strong: rgba(243, 246, 245, .32);
+  --line-mint: rgba(7, 7, 7, .22);
+
+  --font-display: "Unbounded", "Arial Black", Impact, sans-serif;
+  --font-body: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius: 18px;
+  --radius-sm: 10px;
+  --header-h: 60px;
+  --wrap: 1320px;
+  --gutter: 20px;
+
+  /* Движение. Сложные анимации (GSAP) будут читать эти же значения. */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-fast: .15s;
+  --dur: .3s;
+  --dur-slow: .6s;
+
+  color-scheme: dark;
+}
+
+@media (min-width: 900px) {
+  :root { --gutter: 32px; --header-h: 64px; }
+}

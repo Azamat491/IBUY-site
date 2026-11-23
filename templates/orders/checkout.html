@@ -1,0 +1,53 @@
+{% extends "base.html" %}{% load ibuy %}
+{% block page_id %}checkout{% endblock %}
+{% block title %}Оформление заказа — IBUY{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>оформление</span></div>
+    <div class="panel-body">
+      <h1 class="display">Оформление</h1>
+      <div class="checkout">
+        <form class="dark-form" method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          <div class="form-section">
+            <h2>контакты</h2>
+            <div class="fields">
+              {% include "partials/field.html" with f=form.name full=1 %}
+              {% include "partials/field.html" with f=form.phone %}
+              {% include "partials/field.html" with f=form.telegram %}
+            </div>
+          </div>
+          <div class="form-section">
+            <h2>доставка</h2>
+            <div class="field">
+              <fieldset><legend class="sr">Способ доставки</legend>
+                <div class="radio-list">{% for r in form.delivery %}<label>{{ r.tag }} {{ r.choice_label }}</label>{% endfor %}</div>
+              </fieldset>
+              {% if form.delivery.errors %}<ul class="errorlist">{% for e in form.delivery.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+            </div>
+            <div class="fields">
+              {% include "partials/field.html" with f=form.city %}
+              {% include "partials/field.html" with f=form.address %}
+              {% include "partials/field.html" with f=form.comment full=1 %}
+            </div>
+          </div>
+          <div class="field">
+            <label class="check">{{ form.agree }} <span>Согласен на обработку персональных данных по <a class="link-mint" href="{% url 'pages:privacy' %}" target="_blank">политике</a></span></label>
+            {% if form.agree.errors %}<ul class="errorlist">{% for e in form.agree.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+          </div>
+          <div class="notice"><span aria-hidden="true">i</span><p>После оформления консультант <b>@{{ TG_ADMIN }}</b> свяжется с вами, подтвердит наличие, рассчитает доставку и пришлёт реквизиты для оплаты.</p></div>
+          <button class="btn btn--mint" type="submit">подтвердить заказ <span class="arr">→</span></button>
+        </form>
+
+        <aside class="summary">
+          <h2>Ваш заказ</h2>
+          <div>{% for line in lines %}{% include "cart/_line.html" with reload=True %}{% endfor %}</div>
+          <div class="total"><span class="cap muted">итого без доставки</span><strong>{{ total|rub }}</strong></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

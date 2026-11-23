@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% load ibuy %}
+{% block page_id %}done{% endblock %}
+{% block title %}Заказ {{ order.number }} принят — IBUY{% endblock %}
+{% block content %}
+<section class="panel mint">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>{{ order.number }}</span></div>
+    <div class="panel-body split">
+      <div>
+        <p class="cap">заказ принят</p>
+        <h1 class="display" style="margin-top:10px">Спасибо!</h1>
+        <p class="lede" style="margin-top:16px">Консультант свяжется с вами в ближайшее время, чтобы подтвердить заказ и доставку.</p>
+        <div class="cta" style="justify-content:flex-start">
+          {% with text="Здравствуйте! Я оформил заказ "|add:order.number|add:" на сайте." %}
+          <a class="btn btn--black" href="{% tg_link TG_ADMIN text %}" target="_blank" rel="noopener">написать в telegram</a>
+          {% endwith %}
+          <a class="btn" href="{% url 'shop:catalog' %}">продолжить покупки</a>
+        </div>
+      </div>
+      <div class="idcard">
+        <div class="idcard__head"><span class="id-chip"><span class="i">i</span><span class="box">ЗАКАЗ</span></span><span class="idcard__cjk">{{ order.created|date:"d.m.Y" }}</span></div>
+        <p class="idcard__title">{{ order.number }}</p>
+        <dl class="spec">
+          {% for item in order.items.all %}<div><dt>{{ item.size }}</dt><dd>{{ item.title }}{% if item.qty > 1 %} × {{ item.qty }}{% endif %} — {{ item.total|rub }}</dd></div>{% endfor %}
+          <div><dt>доставка</dt><dd>{{ order.get_delivery_display }}</dd></div>
+          <div><dt>итого</dt><dd>{{ order.total|rub }}</dd></div>
+        </dl>
+      </div>
+    </div>
+    <div class="corners corners--bottom"><span>сохраните номер заказа</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+/* Слой анимаций.
+   Сейчас здесь только простое появление при прокрутке — заглушка.
+   Сложные анимации (GSAP, переходы между страницами) подключаются
+   через frontend/src/js/motion/ — см. docs/ANIMATIONS.md.
+
+   Элементы помечаются в шаблонах атрибутом data-animate="<имя>".
+   Пока JS не загрузился или включено «уменьшить движение», всё видно сразу. */
+
+.motion-ready [data-animate="reveal"],
+.motion-ready [data-animate="stagger"] > * {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out);
+}
+.motion-ready [data-animate="stagger"] > * { transition-delay: calc(var(--i, 0) * 60ms); }
+.motion-ready [data-animate="reveal"].is-in,
+.motion-ready [data-animate="stagger"].is-in > * {
+  opacity: 1;
+  transform: none;
+}
+
+/* Штрихи логотипа на первом экране: позже их «прорисует» GSAP. */
+.mark [data-bar] { transform-origin: 50% 100%; }
+.mark__below [data-bar] { transform-origin: 50% 0; }
+
+/* Контейнер переходов между страницами (Barba/Swup подключим позже). */
+[data-transition="container"] { display: flex; flex-direction: column; flex: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-ready [data-animate] , .motion-ready [data-animate] > * { opacity: 1 !important; transform: none !important; }
+  .marquee__track { animation: none; }
+}

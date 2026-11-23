@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block page_id %}order{% endblock %}
+{% block title %}Под заказ из Китая и Кореи — IBUY{% endblock %}
+{% block description %}Найдём и привезём любую вещь из Китая и Южной Кореи. Пришлите фото или ссылку — консультант рассчитает цену и сроки.{% endblock %}
+{% block content %}
+<section class="panel mint">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>代购 · 구매대행</span></div>
+    <div class="panel-body split">
+      <div>
+        <h1 class="display" data-animate="page-title">Под заказ</h1>
+        <p class="cap">Нужной вещи нет в наличии? Найдём и привезём её из Китая или Южной Кореи.</p>
+        <ol class="steps" style="margin-top:30px">
+          <li><span class="n">01 |</span><b>Пришлите вещь</b><p>фото или ссылку на модель и ваш размер</p></li>
+          <li><span class="n">02 |</span><b>Получите расчёт</b><p>консультант назовёт цену и сроки доставки</p></li>
+          <li><span class="n">03 |</span><b>Привезём заказ</b><p>выкупим вещь и доставим её в Россию</p></li>
+        </ol>
+        <p class="cap" style="margin-top:20px">Цены в подборках «под заказ» действуют 7 дней и указываются без учёта доставки.</p>
+      </div>
+      {% include "leads/_form.html" with cjk="(代购) 구매대행" card_title="Ваша вещь" %}
+    </div>
+    <div class="corners corners--bottom"><span>заявка консультанту</span><span>telegram</span></div>
+  </div>
+</section>
+{% endblock %}

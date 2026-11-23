@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% load ibuy %}
+{% block page_id %}merch{% endblock %}
+{% block title %}Мерч и дропы — IBUY{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>=DDAPE</span></div>
+    <div class="panel-body">
+      <div class="panel-head"><h1 class="display" data-animate="page-title">Мерч</h1><p class="cap">Собственные коллекции IBUY: вдохновлены азиатской культурой XXI века.</p></div>
+      <div style="display:grid;gap:16px">
+        {% for c in collections %}
+          <a class="collection-card" href="{{ c.get_absolute_url }}">
+            <div>
+              <p class="cap muted">{{ c.year|default:"" }}{% if c.n %} · {{ c.n }} {{ c.n|plural:"вещь,вещи,вещей" }}{% endif %}</p>
+              <h2 class="drop__title" style="margin-top:10px">{{ c.name }}</h2>
+              {% if c.subtitle %}<p class="cap" style="margin-top:12px">{{ c.subtitle }}</p>{% endif %}
+              <span class="btn btn--mint btn--sm" style="margin-top:20px">смотреть →</span>
+            </div>
+            <div class="drop__art" aria-hidden="true">
+              {% if c.cover %}<div style="grid-column:1/-1;aspect-ratio:16/10;padding:0"><img src="{{ c.cover.url }}" alt=""></div>
+              {% else %}<div>{% sketch "tee" %}</div><div>{% sketch "zip" %}</div>{% endif %}
+            </div>
+          </a>
+        {% empty %}
+          <div class="empty"><p>Скоро здесь появится первый дроп.</p><a class="btn btn--mint btn--sm" href="{{ TG_CHANNEL_URL }}" target="_blank" rel="noopener">следить в telegram</a></div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="corners corners--bottom"><span>мерч</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+{% endblock %}

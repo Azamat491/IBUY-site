@@ -1,0 +1,79 @@
+from django.test import TestCase
+from django.urls import reverse
+
+from apps.leads.models import Lead
+from apps.orders.models import Order
+from apps.shop.models import Brand, Category, Product, Variant
+
+
+class ShopFlowTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.cat = Category.objects.create(name="Обувь", sketch="shoe")
+        cls.brand = Brand.objects.create(name="Saint Laurent")
+        cls.p1 = Product.objects.create(title="Sneakers", brand=cls.brand, category=cls.cat, price=24990,
+                                        old_price=29990, condition="9.5")
+        cls.v1 = Variant.objects.create(product=cls.p1, size="44 (29 см)", stock=1)
+        cls.p2 = Product.objects.create(title="Тестовая куртка", category=cls.cat, price=5000, is_new=True)
+        cls.v2 = Variant.objects.create(product=cls.p2, size="M", stock=2)
+        cls.sold = Product.objects.create(title="Sold", category=cls.cat, price=1, status=Product.Status.SOLD)
+
+    def test_slug_and_title(self):
+        self.assertEqual(self.p1.slug, "saint-laurent-sneakers")
+        self.assertEqual(self.p2.slug, "testovaya-kurtka")
+        self.assertEqual(self.p1.discount, 17)
+
+    def test_pages_render(self):
+        for name, args in [("pages:home", []), ("shop:catalog", []), ("shop:brands", []), ("shop:collections", []),
+                           ("leads:order", []), ("leads:sell", []), ("pages:faq", []), ("pages:delivery", []),
+                           ("pages:size_guide", []), ("cart:detail", []), ("shop:product", [self.p1.slug])]:
+            with self.subTest(name=name):
+                self.assertEqual(self.client.get(reverse(name, args=args)).status_code, 200)
+        self.assertEqual(self.client.get("/does-not-exist/").status_code, 404)
+
+    def test_catalog_filters(self):
+        url = reverse("shop:catalog")
+        r = self.client.get(url, {"brand": "saint-laurent"})
+        self.assertEqual(list(r.context["products"]), [self.p1])
+        r = self.client.get(url, {"sort": "cheap"})
+        self.assertEqual(list(r.context["products"]), [self.p2, self.p1])
+        r = self.client.get(url, {"sale": "1"})
+        self.assertEqual(list(r.context["products"]), [self.p1])
+        r = self.client.get(url, {"q": "куртка"})
+        self.assertEqual(list(r.context["products"]), [self.p2])
+        self.assertNotIn(self.sold, r.context["products"])
+
+    def test_cart_respects_stock(self):
+        add = reverse("cart:add")
+        self.client.post(add, {"variant": self.v1.pk})
+        r = self.client.post(add, {"variant": self.v1.pk}, HTTP_X_REQUESTED_WITH="fetch")
+        self.assertFalse(r.json()["ok"])
+        self.assertEqual(r.json()["count"], 1)
+
+    def test_checkout_creates_order_and_sells_item(self):
+        self.client.post(reverse("cart:add"), {"variant": self.v1.pk})
+        r = self.client.post(reverse("orders:checkout"), {
+            "name": "Тест", "phone": "+7 900 123-45-67", "telegram": "@test_user",
+            "delivery": "cdek", "city": "Москва", "address": "ПВЗ", "agree": "on",
+        })
+        order = Order.objects.get()
+        self.assertRedirects(r, order.get_absolute_url())
+        self.assertEqual(order.total, 24990)
+        self.assertEqual(order.telegram, "test_user")
+        self.p1.refresh_from_db()
+        self.assertEqual(self.p1.status, Product.Status.SOLD)
+        self.assertEqual(self.client.session.get("cart"), {})
+
+    def test_checkout_validation(self):
+        self.client.post(reverse("cart:add"), {"variant": self.v2.pk})
+        r = self.client.post(reverse("orders:checkout"), {"name": "Т", "phone": "123", "delivery": "cdek"})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(set(r.context["form"].errors), {"phone", "agree", "city", "address"})
+        self.assertFalse(Order.objects.exists())
+
+    def test_lead_form(self):
+        r = self.client.post(reverse("leads:sell"), {
+            "item": "Chrome Hearts cap", "name": "Аня", "contact": "@anya", "agree": "on",
+        })
+        self.assertRedirects(r, reverse("leads:sell") + "?sent=1")
+        self.assertEqual(Lead.objects.get().kind, Lead.Kind.SELL)

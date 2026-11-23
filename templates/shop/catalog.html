@@ -1,0 +1,133 @@
+{% extends "base.html" %}{% load ibuy %}
+{% block page_id %}catalog{% endblock %}
+{% block title %}{% if brand %}{{ brand.name }} — {% elif category %}{{ category.name }} — {% endif %}наличие IBUY{% endblock %}
+{% block description %}{% if brand %}{{ brand.name }} в наличии в IBUY.{% elif category %}{{ category.name }} в наличии в IBUY.{% else %}Наличие IBUY: дизайнерская одежда, обувь и аксессуары с оценкой состояния.{% endif %} Привезём под заказ из Китая и Южной Кореи.{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>@{{ TG_CHANNEL }}</span></div>
+
+    <div class="catalog__head">
+      <div>
+        <ol class="crumbs">
+          <li><a href="{% url 'pages:home' %}">главная</a></li>
+          {% if category or brand %}<li><a href="{% url 'shop:catalog' %}">наличие</a></li>{% endif %}
+          {% if brand %}<li><a href="{% url 'shop:brands' %}">бренды</a></li>{% endif %}
+        </ol>
+        <h1 class="display" style="margin-top:12px" data-animate="page-title">{% if brand %}{{ brand.name }}{% elif category %}{{ category.name }}{% else %}В наличии{% endif %}</h1>
+      </div>
+      <p class="catalog__count">{{ page.paginator.count }} {{ page.paginator.count|plural:"позиция,позиции,позиций" }}</p>
+    </div>
+
+    <div class="catalog">
+      <aside class="filters-panel" id="filters-panel" aria-label="Фильтры">
+        <div class="filters-panel__head">
+          <h2 class="display display--sm">Фильтры</h2>
+          <button class="icon-btn" id="filters-close" type="button" aria-label="Закрыть фильтры"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+        <form class="filters" method="get" id="filters-form">
+          {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+
+          <div class="filters__group">
+            <h3>категория</h3>
+            <div class="filters__list">
+              <a href="{% url 'shop:catalog' %}{% if request.GET %}?{{ querystring }}{% endif %}" class="{% if not category %}is-active{% endif %}"><span>все</span></a>
+              {% for c in facets.categories %}
+                <a href="{{ c.get_absolute_url }}{% if request.GET %}?{{ querystring }}{% endif %}" class="{% if category == c %}is-active{% endif %}"><span>{{ c.name|lower }}</span> <small>{{ c.n }}</small></a>
+              {% endfor %}
+            </div>
+          </div>
+
+          {% if not brand and facets.brands %}
+          <div class="filters__group">
+            <h3>бренд</h3>
+            <div class="filters__list">
+              {% for b in facets.brands %}
+                <label><span><input type="checkbox" name="brand" value="{{ b.slug }}" data-autosubmit {% if b.slug in sel_brands %}checked{% endif %}> {{ b.name }}</span><small>{{ b.n }}</small></label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          {% if facets.sizes %}
+          <div class="filters__group">
+            <h3>размер</h3>
+            <div class="chips">
+              {% for s in facets.sizes %}
+                <label class="chip"><input type="checkbox" name="size" value="{{ s }}" data-autosubmit {% if s in sel_sizes %}checked{% endif %}>{{ s }}</label>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <div class="filters__group">
+            <h3>цена, ₽</h3>
+            <div class="price-range">
+              <label><span class="sr">от</span><input type="number" name="min" inputmode="numeric" min="0" step="500" placeholder="от {{ facets.price.lo|default:0 }}" value="{{ request.GET.min }}"></label>
+              <label><span class="sr">до</span><input type="number" name="max" inputmode="numeric" min="0" step="500" placeholder="до {{ facets.price.hi|default:0 }}" value="{{ request.GET.max }}"></label>
+            </div>
+          </div>
+
+          <div class="filters__group">
+            <h3>ещё</h3>
+            <div class="chips">
+              <label class="chip"><input type="checkbox" name="sale" value="1" data-autosubmit {% if request.GET.sale %}checked{% endif %}>со скидкой</label>
+              <label class="chip"><input type="checkbox" name="new" value="1" data-autosubmit {% if request.GET.new %}checked{% endif %}>новые</label>
+            </div>
+          </div>
+
+          <div class="filters__actions">
+            <button class="btn btn--mint btn--sm" type="submit">применить</button>
+            {% if has_filters %}<a class="btn btn--ghost btn--sm" href="{{ request.path }}">сбросить</a>{% endif %}
+          </div>
+        </form>
+      </aside>
+
+      <div>
+        <div class="toolbar">
+          <form class="search" method="get" role="search" action="{% url 'shop:catalog' %}">
+            <svg aria-hidden="true"><use href="#i-search"/></svg>
+            <label class="sr" for="search">Поиск по наличию</label>
+            <input id="search" type="search" name="q" value="{{ q }}" placeholder="бренд или модель">
+          </form>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn btn--ghost btn--sm filters-toggle" id="filters-open" type="button"><svg width="16" height="16" aria-hidden="true"><use href="#i-filter"/></svg>фильтры</button>
+            <label class="sr" for="sort">Сортировка</label>
+            <select class="select" id="sort" name="sort" form="filters-form" data-autosubmit>
+              {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+
+        {% if q %}<p class="cap muted" style="margin-bottom:16px">Поиск: «{{ q }}» · <a class="link" href="{{ request.path }}">сбросить</a></p>{% endif %}
+
+        {% if products %}
+          <div class="grid" data-animate="stagger">
+            {% for product in products %}{% include "shop/_card.html" %}{% endfor %}
+          </div>
+        {% else %}
+          <div class="empty">
+            <p>Под эти условия сейчас ничего нет.</p>
+            <p class="cap">Напишите консультанту — привезём под заказ.</p>
+            <a class="btn btn--mint btn--sm" href="{% url 'leads:order' %}{% if q %}?item={{ q|urlencode }}{% endif %}">заказать</a>
+          </div>
+        {% endif %}
+
+        {% if page.has_other_pages %}
+          <nav class="pager" aria-label="Страницы">
+            {% if page.has_previous %}<a href="{% page_url page.previous_page_number %}" aria-label="Предыдущая">←</a>{% endif %}
+            {% for n in page.paginator.page_range %}
+              {% if n == page.number %}<span class="is-current" aria-current="page">{{ n }}</span>
+              {% elif n > page.number|add:-3 and n < page.number|add:3 %}<a href="{% page_url n %}">{{ n }}</a>{% endif %}
+            {% endfor %}
+            {% if page.has_next %}<a href="{% page_url page.next_page_number %}" aria-label="Следующая">→</a>{% endif %}
+          </nav>
+        {% endif %}
+
+        <p class="cap muted" style="margin-top:28px">Не нашли модель или размер? <a class="link-mint" href="{% url 'leads:order' %}">Привезём под заказ</a>.</p>
+      </div>
+    </div>
+    <div class="corners corners--bottom"><span>наличие</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+{% endblock %}
