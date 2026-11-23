@@ -18,7 +18,7 @@ export function initSmoothScroll() {
   if (header) {
     let hidden = false;
     lenis.on("scroll", ({ scroll, direction }) => {
-      const hide = direction === 1 && scroll > 240;
+      const hide = direction === 1 && scroll > 240 && !document.documentElement.classList.contains("nav-open");
       if (hide !== hidden) {
         hidden = hide;
         header.classList.toggle("is-hidden", hide);

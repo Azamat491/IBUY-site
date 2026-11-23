@@ -68,7 +68,8 @@ register("page-title", (el) => {
   gsap.set(split.lines, { yPercent: 105 });
   let tl;
   afterIntro(() => {
-    tl = gsap.timeline({ scrollTrigger: onView(el, "top 92%") });
+    // После появления возвращаем обычный текст, чтобы перенос строк работал при смене размера окна.
+    tl = gsap.timeline({ scrollTrigger: onView(el, "top 92%"), onComplete: () => split.revert() });
     tl.to(split.lines, { yPercent: 0, duration: 1.6, ease: "power4.out", stagger: 0.12 });
     split.lines.forEach((line, i) => {
       tl.to(line, { duration: 1.4, ease: "none", scrambleText: { text: line.textContent, chars: SCRAMBLE, speed: 0.35, revealDelay: 0.35 } }, i * 0.12);
@@ -94,8 +95,10 @@ register("stagger", (el) => {
           gsap.to(item, { autoAlpha: 1, y: 0, duration: 1.6, ease: "power3.out", delay: d });
           const imgs = item.querySelectorAll(".card__media img:first-of-type, .card__media .sketch");
           if (imgs.length) {
-            gsap.fromTo(imgs, { scale: 1.18, filter: "blur(14px)" }, {
-              scale: 1, filter: "blur(0px)", duration: 2, ease: "power3.out", delay: d, clearProps: "filter,transform",
+            // Размытие — только на компьютере: на телефонах оно даёт рывки.
+            const blur = finePointer();
+            gsap.fromTo(imgs, { scale: 1.18, filter: blur ? "blur(10px)" : "none" }, {
+              scale: 1, filter: blur ? "blur(0px)" : "none", duration: 2, ease: "power3.out", delay: d, clearProps: "filter,transform",
             });
           }
           const body = item.querySelectorAll(".card__body > *");

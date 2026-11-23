@@ -8,7 +8,7 @@
 .split-line { display: block; }
 
 /* ---------- Шапка прячется при прокрутке вниз ---------- */
-.header { transition: transform .5s var(--ease-out); view-transition-name: site-header; }
+.header { transition: transform .7s cubic-bezier(.22, 1, .36, 1); view-transition-name: site-header; }
 .header.is-hidden { transform: translateY(-100%); }
 
 /* ---------- Карточка: мягкий зум и смена фото (наклон — в effects.js, «tilt») ---------- */
@@ -118,7 +118,7 @@
 ::view-transition-old(root) { animation: vt-out .5s cubic-bezier(.4, 0, .2, 1) both; }
 ::view-transition-new(root) { animation: vt-in .9s cubic-bezier(.22, 1, .36, 1) .12s both; }
 @keyframes vt-out { to { opacity: 0; transform: translateY(-2.5vh) scale(.985); } }
-@keyframes vt-in { from { opacity: 0; transform: translateY(4vh); filter: blur(8px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(4vh); } }
 ::view-transition-group(site-header) { animation-duration: 0s; }
 ::view-transition-group(product-photo) { animation-duration: .95s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); z-index: 2; }
 ::view-transition-old(product-photo), ::view-transition-new(product-photo) { height: 100%; object-fit: cover; overflow: hidden; }

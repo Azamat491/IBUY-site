@@ -28,6 +28,7 @@ export function initCursor() {
   };
 
   const onMove = (e) => {
+    if (!e.clientX && !e.clientY) return;
     root.classList.add("has-cursor");
     el.classList.add("is-visible");
     cx(e.clientX);

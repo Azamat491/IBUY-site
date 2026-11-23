@@ -105,14 +105,15 @@ export function runIntro() {
         const w = (small ? 90 : 120) + depth * (small ? 110 : 200);
         c.style.setProperty("--w", `${w}px`);
         c.style.left = `${rand(-5, 95)}%`;
-        c.style.filter = depth < 0.35 ? "blur(2px)" : depth > 0.85 ? "blur(1.5px)" : "none";
+        if (!small) c.style.filter = depth < 0.35 ? "blur(2px)" : depth > 0.85 ? "blur(1.5px)" : "none";
         c.style.zIndex = Math.round(depth * 10);
         stage.append(c);
         const dur = rand(4.5, 7);
-        tl.fromTo(c,
-          { yPercent: 0, y: -w - rand(0, 300), rotationX: rand(-60, 60), rotationY: rand(-180, 180), rotationZ: rand(-40, 40), opacity: 0 },
-          { y: window.innerHeight + w * 1.2, rotationX: `+=${rand(120, 300)}`, rotationY: `+=${rand(160, 360)}`, rotationZ: `+=${rand(-60, 60)}`, opacity: 1, duration: dur, ease: "none" },
-          rand(0, 0.9));
+        const at = rand(0, 0.9);
+        gsap.set(c, { rotationX: rand(-60, 60), rotationY: rand(-180, 180), rotationZ: rand(-40, 40) });
+        // Падение — равномерное, кувырки — мягкие, с плавным разгоном и торможением.
+        tl.fromTo(c, { y: -w - rand(0, 300), opacity: 0 }, { y: window.innerHeight + w * 1.2, opacity: 1, duration: dur, ease: "none" }, at)
+          .to(c, { rotationX: `+=${rand(120, 300)}`, rotationY: `+=${rand(160, 360)}`, rotationZ: `+=${rand(-60, 60)}`, duration: dur, ease: "sine.inOut" }, at);
         tl.to(c, { opacity: 0, duration: 0.6, ease: "none" }, ">-0.6");
       }
 
@@ -127,7 +128,8 @@ export function runIntro() {
         .fromTo(hero,
           { z: -1800, x: small ? 60 : 240, y: -120, rotationX: 55, rotationY: -200, rotationZ: -25, opacity: 0 },
           { z: 0, x: 0, y: 0, rotationX: 8, rotationY: -12, rotationZ: -4, opacity: 1, duration: 2, ease: "power3.out" }, 0.35)
-        .to(hero, { rotationY: 172, rotationX: -6, rotationZ: 3, duration: 1.2, ease: "power2.inOut" }, 2.2)
+        .to(hero, { y: -10, duration: 1.6, ease: "sine.inOut" }, 2.0)
+        .to(hero, { rotationY: 172, rotationX: -6, rotationZ: 3, duration: 1.2, ease: "sine.inOut" }, 2.2)
         .addLabel("exit", 3.3)
         .call(() => done(), null, "exit+=0.4")
         .to(hero, { z: 900, rotationY: 230, opacity: 0, duration: 1.1, ease: "power2.in" }, "exit")

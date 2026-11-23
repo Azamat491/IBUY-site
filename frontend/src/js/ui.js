@@ -45,8 +45,11 @@ export function sheet(panel, { overlay, onOpen } = {}) {
     }
     lastFocus?.focus();
   }
+  // Esc закрывает шторку, даже если фокус потерялся (например, удалили строку корзины).
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && panel.classList.contains("is-open")) close();
+  });
   panel.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") return close();
     if (e.key !== "Tab") return;
     const f = focusables();
     if (!f.length) return;
@@ -67,7 +70,13 @@ export function initNav() {
   const nav = $("#nav");
   if (!burger || !nav) return;
   const set = (open) => {
+    if (open === nav.classList.contains("is-open")) return;
     nav.classList.toggle("is-open", open);
+    // Пока меню открыто, шапка не прячется, а страница не прокручивается.
+    document.documentElement.classList.toggle("nav-open", open);
+    document.querySelector(".header")?.classList.remove("is-hidden");
+    document.body.style.overflow = open ? "hidden" : "";
+    document.dispatchEvent(new CustomEvent("ibuy:lock", { detail: open }));
     burger.setAttribute("aria-expanded", String(open));
     burger.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
     burger.querySelector("use")?.setAttribute("href", open ? "#i-x" : "#i-menu");

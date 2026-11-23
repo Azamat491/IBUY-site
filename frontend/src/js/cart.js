@@ -21,6 +21,8 @@ export function initCart() {
   const render = (data) => {
     updateCount(data.count);
     body.innerHTML = data.drawer;
+    // Кнопка, на которой был фокус, исчезла вместе со строкой — возвращаем фокус в шторку.
+    if (panel.isOpen() && !drawer.contains(document.activeElement)) $("#cart-close")?.focus();
   };
 
   async function post(form) {
