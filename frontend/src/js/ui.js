@@ -29,6 +29,7 @@ export function sheet(panel, { overlay, onOpen } = {}) {
     panel.classList.add("is-open");
     panel.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
+    document.dispatchEvent(new CustomEvent("ibuy:lock", { detail: true }));
     onOpen?.();
     setTimeout(() => focusables()[0]?.focus(), 60);
   }
@@ -37,6 +38,7 @@ export function sheet(panel, { overlay, onOpen } = {}) {
     panel.classList.remove("is-open");
     panel.setAttribute("aria-hidden", "true");
     document.body.style.overflow = "";
+    document.dispatchEvent(new CustomEvent("ibuy:lock", { detail: false }));
     if (overlay) {
       overlay.classList.remove("is-open");
       setTimeout(() => (overlay.hidden = true), 300);

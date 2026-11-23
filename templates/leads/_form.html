@@ -4,8 +4,8 @@
     <p class="idcard__title">Заявка отправлена</p>
     <p>Консультант ответит в Telegram или по телефону, который вы указали. Обычно — в течение дня.</p>
     <div class="idcard__foot">
-      <a class="btn btn--black" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener">написать @{{ TG_ADMIN }}</a>
-      <a class="btn" href="{{ request.path }}">новая заявка</a>
+      <a class="btn btn--black" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener" data-animate="magnetic">написать @{{ TG_ADMIN }}</a>
+      <a class="btn" href="{{ request.path }}" data-animate="magnetic">новая заявка</a>
     </div>
   </div>
 {% else %}
@@ -27,8 +27,8 @@
       {% if form.agree.errors %}<ul class="errorlist">{% for e in form.agree.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     </div>
     <div class="idcard__foot">
-      <button class="btn btn--black" type="submit">отправить заявку <span class="arr">→</span></button>
-      <a class="btn" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener">написать в telegram</a>
+      <button class="btn btn--black" type="submit" data-animate="magnetic">отправить заявку <span class="arr">→</span></button>
+      <a class="btn" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener" data-animate="magnetic">написать в telegram</a>
     </div>
   </form>
 {% endif %}

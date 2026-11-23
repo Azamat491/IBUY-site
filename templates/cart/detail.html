@@ -6,7 +6,7 @@
   <div class="wrap">
     <div class="corners"><span>IBUY</span><span>корзина</span></div>
     <div class="panel-body">
-      <h1 class="display">Корзина</h1>
+      <h1 class="display" data-animate="page-title">Корзина</h1>
       {% if messages %}<ul class="messages" style="margin-top:20px">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% if lines %}
         <div class="checkout">
@@ -15,11 +15,11 @@
             <h2>Итого</h2>
             <div class="total"><span class="cap muted">{{ lines|length }} {{ lines|length|plural:"позиция,позиции,позиций" }}</span><strong>{{ total|rub }}</strong></div>
             <p class="cap muted">Доставка рассчитывается после подтверждения заказа.</p>
-            <a class="btn btn--mint btn--block" href="{% url 'orders:checkout' %}">оформить заказ <span class="arr">→</span></a>
+            <a class="btn btn--mint btn--block" href="{% url 'orders:checkout' %}" data-animate="magnetic">оформить заказ <span class="arr">→</span></a>
           </aside>
         </div>
       {% else %}
-        <div class="empty" style="margin-top:28px"><p>В корзине пока пусто.</p><a class="btn btn--mint btn--sm" href="{% url 'shop:catalog' %}">смотреть наличие</a></div>
+        <div class="empty" style="margin-top:28px"><p>В корзине пока пусто.</p><a class="btn btn--mint btn--sm" href="{% url 'shop:catalog' %}" data-animate="magnetic">смотреть наличие</a></div>
       {% endif %}
     </div>
   </div>

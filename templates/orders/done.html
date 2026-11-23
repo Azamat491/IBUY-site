@@ -8,13 +8,13 @@
     <div class="panel-body split">
       <div>
         <p class="cap">заказ принят</p>
-        <h1 class="display" style="margin-top:10px">Спасибо!</h1>
+        <h1 class="display" style="margin-top:10px" data-animate="page-title">Спасибо!</h1>
         <p class="lede" style="margin-top:16px">Консультант свяжется с вами в ближайшее время, чтобы подтвердить заказ и доставку.</p>
         <div class="cta" style="justify-content:flex-start">
           {% with text="Здравствуйте! Я оформил заказ "|add:order.number|add:" на сайте." %}
-          <a class="btn btn--black" href="{% tg_link TG_ADMIN text %}" target="_blank" rel="noopener">написать в telegram</a>
+          <a class="btn btn--black" href="{% tg_link TG_ADMIN text %}" target="_blank" rel="noopener" data-animate="magnetic">написать в telegram</a>
           {% endwith %}
-          <a class="btn" href="{% url 'shop:catalog' %}">продолжить покупки</a>
+          <a class="btn" href="{% url 'shop:catalog' %}" data-animate="magnetic">продолжить покупки</a>
         </div>
       </div>
       <div class="idcard">

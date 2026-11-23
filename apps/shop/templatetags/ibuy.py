@@ -45,7 +45,7 @@ def condition(product):
         cls = "on" if i <= c else ("half" if i - Decimal("0.5") == c else "")
         ticks.append(f'<i class="{cls}"></i>')
     label = f"{c.normalize():f}".replace(".", ",")
-    return mark_safe(f'<span class="ticks" aria-hidden="true">{"".join(ticks)}</span>{label}/10')
+    return mark_safe(f'<span class="ticks" aria-hidden="true" data-animate="ticks">{"".join(ticks)}</span>{label}/10')
 
 
 @register.simple_tag(takes_context=True)
@@ -145,7 +145,7 @@ def sketch(kind, label=""):
     mid = (a + b) / 2
     text = format_html('<text x="{}" y="167" text-anchor="middle">{}</text>', mid, label) if label else ""
     return mark_safe(
-        '<svg class="sketch" viewBox="0 0 240 172" aria-hidden="true" focusable="false">'
+        '<svg class="sketch" viewBox="0 0 240 172" aria-hidden="true" focusable="false" data-animate="sketch">'
         f'<g class="sketch__draw">{paths}</g>'
         f'<g class="sketch__dim"><path d="M{a} 150 H{b}" stroke-dasharray="3 3"/><path d="M{a} 145 V155 M{b} 145 V155"/></g>'
         f"{text}</svg>"

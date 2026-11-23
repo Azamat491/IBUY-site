@@ -20,10 +20,10 @@
     </div>
 
     <div class="catalog">
-      <aside class="filters-panel" id="filters-panel" aria-label="Фильтры">
+      <aside class="filters-panel" id="filters-panel" aria-label="Фильтры" data-lenis-prevent>
         <div class="filters-panel__head">
           <h2 class="display display--sm">Фильтры</h2>
-          <button class="icon-btn" id="filters-close" type="button" aria-label="Закрыть фильтры"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+          <button class="icon-btn" id="filters-close" type="button" aria-label="Закрыть фильтры" data-animate="magnetic"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
         </div>
         <form class="filters" method="get" id="filters-form">
           {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
@@ -77,8 +77,8 @@
           </div>
 
           <div class="filters__actions">
-            <button class="btn btn--mint btn--sm" type="submit">применить</button>
-            {% if has_filters %}<a class="btn btn--ghost btn--sm" href="{{ request.path }}">сбросить</a>{% endif %}
+            <button class="btn btn--mint btn--sm" type="submit" data-animate="magnetic">применить</button>
+            {% if has_filters %}<a class="btn btn--ghost btn--sm" href="{{ request.path }}" data-animate="magnetic">сбросить</a>{% endif %}
           </div>
         </form>
       </aside>
@@ -91,7 +91,7 @@
             <input id="search" type="search" name="q" value="{{ q }}" placeholder="бренд или модель">
           </form>
           <div style="display:flex;gap:8px;align-items:center">
-            <button class="btn btn--ghost btn--sm filters-toggle" id="filters-open" type="button"><svg width="16" height="16" aria-hidden="true"><use href="#i-filter"/></svg>фильтры</button>
+            <button class="btn btn--ghost btn--sm filters-toggle" id="filters-open" type="button" data-animate="magnetic"><svg width="16" height="16" aria-hidden="true"><use href="#i-filter"/></svg>фильтры</button>
             <label class="sr" for="sort">Сортировка</label>
             <select class="select" id="sort" name="sort" form="filters-form" data-autosubmit>
               {% for key, label in sorts %}<option value="{{ key }}" {% if key == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -109,7 +109,7 @@
           <div class="empty">
             <p>Под эти условия сейчас ничего нет.</p>
             <p class="cap">Напишите консультанту — привезём под заказ.</p>
-            <a class="btn btn--mint btn--sm" href="{% url 'leads:order' %}{% if q %}?item={{ q|urlencode }}{% endif %}">заказать</a>
+            <a class="btn btn--mint btn--sm" href="{% url 'leads:order' %}{% if q %}?item={{ q|urlencode }}{% endif %}" data-animate="magnetic">заказать</a>
           </div>
         {% endif %}
 

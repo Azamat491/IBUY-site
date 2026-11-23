@@ -1,5 +1,5 @@
 {% load ibuy %}
-<article class="card">
+<article class="card" data-cursor="смотреть">
   <div class="card__top">
     <span>{% if product.tg_post_id %}пост {{ product.tg_post_id }}{% else %}IBUY{% endif %}</span>
     <span>{{ product.category.name|lower|default:"" }}</span>

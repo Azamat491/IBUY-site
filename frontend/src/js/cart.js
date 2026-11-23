@@ -1,5 +1,6 @@
 // Корзина: добавление без перезагрузки и шторка.
 // Без JS формы работают как обычные POST-запросы.
+import { flyToCart } from "./motion/cartfly.js";
 import { $, $$, sheet, toast } from "./ui.js";
 
 const HEADERS = { "X-Requested-With": "fetch" };
@@ -51,11 +52,16 @@ export function initCart() {
     btn && (btn.disabled = true);
     try {
       const data = await post(form);
-      render(data);
-      if (form.dataset.cartForm === "add") {
-        if (data.ok) panel.open();
-        else toast(data.message);
+      if (form.dataset.cartForm === "add" && data.ok) {
+        // Счётчик обновим, когда фото долетит до корзины.
+        body.innerHTML = data.drawer;
+        await flyToCart(form);
+        updateCount(data.count);
+        panel.open();
+        return;
       }
+      render(data);
+      if (form.dataset.cartForm === "add") toast(data.message);
       // На странице /cart/ после изменения количества просто перерисовываем страницу.
       if (form.dataset.reload !== undefined) location.reload();
     } catch {

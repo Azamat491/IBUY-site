@@ -10,6 +10,7 @@
   <meta property="og:site_name" content="IBUY">
   <meta property="og:title" content="{% block og_title %}IBUY — вещи под заказ и в наличии{% endblock %}">
   {% block og_image %}{% endblock %}
+  <script>try{if(!sessionStorage.getItem("ibuy-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-pending")}catch(e){}</script>
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,13 +34,13 @@
         {% endfor %}
       </nav>
       <div class="header__actions">
-        <a class="btn btn--mint btn--sm btn--write" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener">написать</a>
-        <a class="icon-btn" href="{% url 'shop:catalog' %}#search" aria-label="Поиск"><svg aria-hidden="true"><use href="#i-search"/></svg></a>
-        <a class="icon-btn" href="{% url 'cart:detail' %}" data-cart-open data-drawer-url="{% url 'cart:drawer' %}" aria-label="Корзина" aria-controls="cart-drawer">
+        <a class="btn btn--mint btn--sm btn--write" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener" data-animate="magnetic">написать</a>
+        <a class="icon-btn" href="{% url 'shop:catalog' %}#search" aria-label="Поиск" data-animate="magnetic"><svg aria-hidden="true"><use href="#i-search"/></svg></a>
+        <a class="icon-btn" href="{% url 'cart:detail' %}" data-cart-open data-drawer-url="{% url 'cart:drawer' %}" aria-label="Корзина" aria-controls="cart-drawer" data-animate="magnetic">
           <svg aria-hidden="true"><use href="#i-bag"/></svg>
           <span class="cart-count" data-cart-count data-count="{{ cart_count }}" aria-live="polite">{{ cart_count }}</span>
         </a>
-        <button class="icon-btn burger" id="burger" type="button" aria-label="Открыть меню" aria-controls="nav" aria-expanded="false">
+        <button class="icon-btn burger" id="burger" type="button" aria-label="Открыть меню" aria-controls="nav" aria-expanded="false" data-animate="magnetic">
           <svg aria-hidden="true"><use href="#i-menu"/></svg>
         </button>
       </div>
@@ -94,7 +95,7 @@
   <aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true">
     <div class="drawer__head">
       <h2 id="cart-title">Корзина</h2>
-      <button class="icon-btn" id="cart-close" type="button" aria-label="Закрыть корзину"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      <button class="icon-btn" id="cart-close" type="button" aria-label="Закрыть корзину" data-animate="magnetic"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
     </div>
     <div class="drawer__body" id="cart-drawer-body"></div>
   </aside>

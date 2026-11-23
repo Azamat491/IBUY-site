@@ -5,7 +5,7 @@
 {% block corner_bottom %}вопросы{% endblock %}
 {% block heading %}Вопросы{% endblock %}
 {% block body %}
-<div class="acc">
+<div class="acc" data-animate="stagger">
   {% for item in faq %}
     <details{% if forloop.first %} open{% endif %}><summary>{{ item.question }}</summary><div class="acc__body">{{ item.answer|linebreaks|urlize }}</div></details>
   {% empty %}

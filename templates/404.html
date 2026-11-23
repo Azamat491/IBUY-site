@@ -8,11 +8,11 @@
     <div class="notfound">
       <div>
         <div class="notfound__faces" aria-hidden="true"><span></span><span></span><span></span></div>
-        <p class="notfound__code">404</p>
+        <p class="notfound__code" data-animate="page-title">404</p>
         <p class="lede" style="margin:18px auto 0">Такой страницы нет. Возможно, вещь уже продана.</p>
         <div class="cta">
-          <a class="btn btn--mint" href="{% url 'shop:catalog' %}">смотреть наличие</a>
-          <a class="btn btn--ghost" href="{% url 'leads:order' %}">заказать вещь</a>
+          <a class="btn btn--mint" href="{% url 'shop:catalog' %}" data-animate="magnetic">смотреть наличие</a>
+          <a class="btn btn--ghost" href="{% url 'leads:order' %}" data-animate="magnetic">заказать вещь</a>
         </div>
       </div>
     </div>

@@ -23,11 +23,11 @@
     <div class="product">
       <div class="gallery" data-animate="gallery">
         {% with imgs=product.images.all %}
-        <div class="gallery__main" id="gallery-main" tabindex="0" aria-label="Фото товара, листайте">
+        <div class="gallery__main" id="gallery-main" tabindex="0" aria-label="Фото товара, листайте" {% if product.images.all|length > 1 %}data-cursor="листать"{% endif %}>
           {% for img in imgs %}
-            <div class="gallery__slide"><img src="{{ img.image.url }}" alt="{{ img.alt|default:product.full_title }}{% if not forloop.first %}, фото {{ forloop.counter }}{% endif %}" {% if not forloop.first %}loading="lazy"{% endif %} decoding="async"></div>
+            <div class="gallery__slide"><img {% if forloop.first %}style="view-transition-name: product-photo" {% endif %}src="{{ img.image.url }}" alt="{{ img.alt|default:product.full_title }}{% if not forloop.first %}, фото {{ forloop.counter }}{% endif %}" {% if not forloop.first %}loading="lazy"{% endif %} decoding="async"></div>
           {% empty %}
-            <div class="gallery__slide">{% sketch product.sketch_kind product.size_labels|join:", " %}</div>
+            <div class="gallery__slide" style="view-transition-name: product-photo">{% sketch product.sketch_kind product.size_labels|join:", " %}</div>
           {% endfor %}
         </div>
         {% if imgs|length > 1 %}
@@ -46,7 +46,7 @@
       <div class="pinfo">
         <div>
           <p class="brand-label">{% if product.brand %}<a href="{{ product.brand.get_absolute_url }}" style="text-decoration:none">{{ product.brand.name }}</a>{% else %}IBUY{% endif %}</p>
-          <h1 class="pinfo__title">{{ product.title }}</h1>
+          <h1 class="pinfo__title" data-animate="page-title">{{ product.title }}</h1>
         </div>
 
         <p class="price{% if product.discount %} price--sale{% endif %}">
@@ -76,16 +76,16 @@
               </div>
             </fieldset>
             <div class="buy__row">
-              <button class="btn btn--mint" type="submit">в корзину</button>
+              <button class="btn btn--mint" type="submit" data-animate="magnetic">в корзину</button>
               {% tg_order_text product as tg_text %}
-              <a class="btn btn--ghost" href="{% tg_link TG_ADMIN tg_text %}" target="_blank" rel="noopener" data-tg-order="{% tg_order_text product '{size}' %}">заказать в telegram</a>
+              <a class="btn btn--ghost" href="{% tg_link TG_ADMIN tg_text %}" target="_blank" rel="noopener" data-tg-order="{% tg_order_text product '{size}' %}" data-animate="magnetic">заказать в telegram</a>
             </div>
             {% if product.tg_post_id %}<a class="link" href="{{ TG_CHANNEL_URL }}/{{ product.tg_post_id }}" target="_blank" rel="noopener">фото и видео в канале →</a>{% endif %}
           </form>
         {% else %}
           <div class="sold-note">
             <p>Эта вещь {{ product.get_status_display }}. Можем найти такую же под заказ.</p>
-            <a class="btn btn--mint btn--sm" style="margin-top:12px" href="{% url 'leads:order' %}?item={{ product.full_title|urlencode }}">заказать похожую</a>
+            <a class="btn btn--mint btn--sm" style="margin-top:12px" href="{% url 'leads:order' %}?item={{ product.full_title|urlencode }}" data-animate="magnetic">заказать похожую</a>
           </div>
         {% endif %}
 
@@ -105,7 +105,7 @@
     </div>
 
     {% if related %}
-      <div class="panel-head" style="margin-top:72px"><h2 class="display display--sm">Может понравиться</h2><a class="link" href="{% url 'shop:catalog' %}">всё наличие →</a></div>
+      <div class="panel-head" style="margin-top:72px"><h2 class="display display--sm" data-animate="page-title">Может понравиться</h2><a class="link" href="{% url 'shop:catalog' %}">всё наличие →</a></div>
       <div class="grid" data-animate="stagger">{% for product in related %}{% include "shop/_card.html" %}{% endfor %}</div>
     {% endif %}
 

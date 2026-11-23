@@ -18,8 +18,8 @@
       <p class="hero__tagline">resale × buyer</p>
       <p class="lede">Вещи под заказ и в наличии. Привезём из Китая и Южной Кореи.</p>
       <div class="cta">
-        <a class="btn btn--black" href="{% url 'shop:catalog' %}">смотреть наличие</a>
-        <a class="btn" href="{% url 'leads:order' %}">заказать свою вещь</a>
+        <a class="btn btn--black" href="{% url 'shop:catalog' %}" data-animate="magnetic">смотреть наличие</a>
+        <a class="btn" href="{% url 'leads:order' %}" data-animate="magnetic">заказать свою вещь</a>
       </div>
     </div>
     <div class="corners corners--bottom"><span>вещи под заказ и в наличии</span><span>{% now "Y" %}</span></div>
@@ -90,7 +90,7 @@
     <div class="corners"><span>IBUY</span><span>代购 · 구매대행</span></div>
     <div class="panel-body split">
       <div>
-        <h2 class="display">Как заказать</h2>
+        <h2 class="display" data-animate="page-title">Как заказать</h2>
         <p class="cap">Нужной вещи нет в наличии? Найдём и привезём её из Китая или Южной Кореи.</p>
       </div>
       <ol class="steps" data-animate="stagger">
@@ -100,8 +100,8 @@
       </ol>
     </div>
     <div class="cta" style="justify-content:flex-start;margin-top:28px">
-      <a class="btn btn--black" href="{% url 'leads:order' %}">оставить заявку</a>
-      <a class="btn" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener">написать консультанту</a>
+      <a class="btn btn--black" href="{% url 'leads:order' %}" data-animate="magnetic">оставить заявку</a>
+      <a class="btn" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener" data-animate="magnetic">написать консультанту</a>
     </div>
     <div class="corners corners--bottom"><span>под заказ</span><span>telegram</span></div>
   </div>
@@ -112,8 +112,8 @@
   <div class="wrap">
     <div class="corners"><span>IBUY</span><span>@{{ TG_ADMIN }}</span></div>
     <div class="panel-body">
-      <div class="panel-head"><h2 class="display">Вопросы</h2><a class="link" href="{% url 'pages:faq' %}">все вопросы →</a></div>
-      <div class="acc">
+      <div class="panel-head"><h2 class="display" data-animate="page-title">Вопросы</h2><a class="link" href="{% url 'pages:faq' %}">все вопросы →</a></div>
+      <div class="acc" data-animate="stagger">
         {% for item in faq %}
           <details><summary>{{ item.question }}</summary><div class="acc__body">{{ item.answer|linebreaks|urlize }}</div></details>
         {% endfor %}

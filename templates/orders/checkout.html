@@ -6,7 +6,7 @@
   <div class="wrap">
     <div class="corners"><span>IBUY</span><span>оформление</span></div>
     <div class="panel-body">
-      <h1 class="display">Оформление</h1>
+      <h1 class="display" data-animate="page-title">Оформление</h1>
       <div class="checkout">
         <form class="dark-form" method="post" novalidate>
           {% csrf_token %}
@@ -38,7 +38,7 @@
             {% if form.agree.errors %}<ul class="errorlist">{% for e in form.agree.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
           </div>
           <div class="notice"><span aria-hidden="true">i</span><p>После оформления консультант <b>@{{ TG_ADMIN }}</b> свяжется с вами, подтвердит наличие и пришлёт реквизиты. Доставку СДЭКом или Яндексом оплачивает покупатель по тарифу службы. Оплата в ₽, $ или ¥: карты РФ, криптовалюта, Alipay.</p></div>
-          <button class="btn btn--mint" type="submit">подтвердить заказ <span class="arr">→</span></button>
+          <button class="btn btn--mint" type="submit" data-animate="magnetic">подтвердить заказ <span class="arr">→</span></button>
         </form>
 
         <aside class="summary">

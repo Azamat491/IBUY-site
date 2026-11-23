@@ -1,22 +1,23 @@
 /**
  * Реестр анимаций IBUY.
  *
- * Шаблоны помечают элементы атрибутом data-animate="<имя>".
- * Каждое имя — это функция, зарегистрированная через register().
- * Сейчас зарегистрированы простые заглушки на IntersectionObserver.
- * Когда придёт время сложных анимаций, их заменят реализации на GSAP
- * в этом же файле (или в соседних модулях) — шаблоны трогать не нужно.
+ * Шаблоны помечают элементы атрибутом data-animate="<имя> [<имя> …]".
+ * Каждое имя — функция, зарегистрированная через register(name, setup).
+ * setup(el) может вернуть функцию очистки.
  *
- * Хуки жизненного цикла (на будущее, для переходов между страницами):
  *   mount(root)   — запустить анимации внутри root (страница или фрагмент)
- *   destroy(root) — снять обработчики/таймлайны перед уходом со страницы
+ *   destroy(root) — снять обработчики/таймлайны
+ *
+ * При prefers-reduced-motion ничего не запускается: сайт работает как без JS.
+ * Подробности и список эффектов — docs/ANIMATIONS.md.
  */
+import { gsap, ScrollTrigger } from "./gsap.js";
 
 const registry = new Map();
 const cleanups = new WeakMap();
 
-export const prefersReducedMotion = () =>
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const finePointer = () => window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 export function register(name, setup) {
   registry.set(name, setup);
@@ -26,50 +27,23 @@ export function mount(root = document) {
   if (prefersReducedMotion()) return;
   document.documentElement.classList.add("motion-ready");
   root.querySelectorAll("[data-animate]").forEach((el) => {
-    const setup = registry.get(el.dataset.animate);
-    if (!setup || cleanups.has(el)) return;
-    const cleanup = setup(el);
-    cleanups.set(el, typeof cleanup === "function" ? cleanup : () => {});
+    if (cleanups.has(el)) return;
+    const fns = el.dataset.animate
+      .split(/\s+/)
+      .map((name) => registry.get(name)?.(el))
+      .filter((fn) => typeof fn === "function");
+    cleanups.set(el, () => fns.forEach((fn) => fn()));
   });
+  // Фото и шрифты меняют высоту страницы — пересчитываем точки срабатывания.
+  window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true });
+  document.fonts?.ready.then(() => ScrollTrigger.refresh());
 }
 
 export function destroy(root = document) {
   root.querySelectorAll("[data-animate]").forEach((el) => {
-    const cleanup = cleanups.get(el);
-    if (cleanup) cleanup();
+    cleanups.get(el)?.();
     cleanups.delete(el);
   });
 }
 
-// --- Заглушки -----------------------------------------------------------
-
-const io =
-  "IntersectionObserver" in window
-    ? new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              e.target.classList.add("is-in");
-              io.unobserve(e.target);
-            }
-          });
-        },
-        { rootMargin: "0px 0px -8% 0px" },
-      )
-    : null;
-
-function reveal(el) {
-  if (!io) return el.classList.add("is-in");
-  io.observe(el);
-  return () => io.unobserve(el);
-}
-
-register("reveal", reveal);
-register("stagger", (el) => {
-  [...el.children].forEach((child, i) => child.style.setProperty("--i", Math.min(i, 8)));
-  return reveal(el);
-});
-
-// Имена, которые уже стоят в шаблонах и ждут GSAP-реализации.
-// Пока они ничего не делают (элементы просто видны).
-["hero-mark", "marquee", "page-title", "gallery"].forEach((name) => register(name, () => {}));
+export { gsap, ScrollTrigger };
