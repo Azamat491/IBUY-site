@@ -94,3 +94,42 @@ class TelegramParseTests(TestCase):
         photos, ids = parse_page(html, "IBUYrussia")
         self.assertEqual(photos, {10: ["https://cdn1.telesco.pe/file/a.jpg", "https://cdn1.telesco.pe/file/b.jpg"]})
         self.assertEqual(ids, {10, 11})
+
+
+class TelegramAdminImportTests(TestCase):
+    POST = (
+        "Saint Laurent Sneakers\n\n• Размер: 44 (29 см)\n• Состояние: 9.5/10, полный комплект с пыльником\n"
+        "• Цена: 29.990 ₽ -> 24.990 ₽\n\n🛒 ПОЛНОЕ НАЛИЧИЕ 🛒\n#наличие ✔️"
+    )
+
+    def test_parse_text(self):
+        from decimal import Decimal
+
+        from apps.shop.telegram import parse_text
+
+        d = parse_text(self.POST)
+        self.assertEqual((d["title"], d["size"], d["price"], d["old_price"]), ("Saint Laurent Sneakers", "44 (29 см)", 24990, 29990))
+        self.assertEqual((d["condition"], d["condition_note"], d["category"]), (Decimal("9.5"), "полный комплект с пыльником", "Обувь"))
+        new = parse_text("Shark Tail Bracelet\n- Два цвета\n• Размер: One Size\n• Состояние: Новое\n• Цена: 999 ₽")
+        self.assertTrue(new["is_new"])
+        self.assertEqual((new["sketch"], new["description"], new["price"]), ("bracelet", "Два цвета", 999))
+
+    def test_admin_creates_product_from_post(self):
+        from unittest import mock
+
+        from django.contrib.auth.models import User
+
+        from apps.shop.telegram import Post
+
+        User.objects.create_superuser("admin", "a@example.com", "pass")
+        self.client.login(username="admin", password="pass")
+        Category.objects.create(name="Обувь", sketch="shoe")
+        Brand.objects.create(name="Saint Laurent")
+        with mock.patch("apps.shop.admin.collect", return_value={1718: Post(1718, self.POST, [])}):
+            r = self.client.post(reverse("admin:shop_product_from_tg"), {"post": "https://t.me/IBUYrussia/1718"})
+        p = Product.objects.get(tg_post_id=1718)
+        self.assertRedirects(r, reverse("admin:shop_product_change", args=[p.pk]))
+        self.assertEqual((p.brand.name, p.title, p.price, p.old_price, p.category.name), ("Saint Laurent", "Sneakers", 24990, 29990, "Обувь"))
+        self.assertEqual(p.variants.get().size, "44 (29 см)")
+        self.assertEqual(self.client.get(reverse("admin:shop_product_from_tg")).status_code, 200)
+        self.assertContains(self.client.get(reverse("admin:shop_product_changelist")), "Добавить из Telegram")

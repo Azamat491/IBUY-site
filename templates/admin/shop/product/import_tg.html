@@ -1,0 +1,28 @@
+{% extends "admin/base_site.html" %}
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Главная</a> ›
+  <a href="{% url 'admin:shop_product_changelist' %}">Товары</a> › Добавить из Telegram
+</div>
+{% endblock %}
+{% block content %}
+<div id="content-main">
+  <p>Вставьте номер поста или ссылку на пост из канала <a href="https://t.me/{{ channel }}" target="_blank">@{{ channel }}</a>.
+     Сайт заполнит бренд, название, категорию, размер, состояние и цену из текста поста и загрузит фото альбома.
+     Потом откроется карточка товара — проверьте поля и нажмите «Сохранить».</p>
+  <form method="post">
+    {% csrf_token %}
+    <fieldset class="module aligned">
+      {% for field in form %}
+        <div class="form-row">
+          {{ field.errors }}
+          <div class="flex-container"><label class="required" for="{{ field.id_for_label }}">{{ field.label }}:</label> {{ field }}</div>
+          <div class="help">{{ field.help_text|safe }}</div>
+        </div>
+      {% endfor %}
+    </fieldset>
+    <div class="submit-row"><input type="submit" value="Загрузить пост" class="default"></div>
+  </form>
+  <p class="help">Пост должен быть в формате канала: первая строка — название, дальше «Размер:», «Состояние:», «Цена:».</p>
+</div>
+{% endblock %}
