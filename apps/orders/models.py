@@ -13,10 +13,8 @@ class Order(models.Model):
         CANCELLED = "cancelled", "отменён"
 
     class Delivery(models.TextChoices):
-        CDEK = "cdek", "СДЭК — пункт выдачи"
-        CDEK_COURIER = "cdek_courier", "СДЭК — курьер"
-        POST = "post", "Почта России"
-        PICKUP = "pickup", "Самовывоз / встреча"
+        CDEK = "cdek", "СДЭК"
+        YANDEX = "yandex", "Яндекс Доставка"
 
     number = models.CharField("номер", max_length=12, unique=True, editable=False)
     token = models.CharField(max_length=24, editable=False)

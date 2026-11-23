@@ -23,7 +23,8 @@ class CheckoutForm(forms.ModelForm):
             "comment": forms.Textarea(attrs={"rows": 3}),
             "delivery": forms.RadioSelect,
         }
-        labels = {"telegram": "Telegram (необязательно)", "comment": "Комментарий (необязательно)"}
+        labels = {"telegram": "Telegram (необязательно)", "comment": "Комментарий (необязательно)",
+                  "address": "Адрес или пункт выдачи"}
 
     def clean_phone(self):
         phone = self.cleaned_data["phone"]
@@ -40,9 +41,8 @@ class CheckoutForm(forms.ModelForm):
 
     def clean(self):
         data = super().clean()
-        if data.get("delivery") != Order.Delivery.PICKUP:
-            if not data.get("city"):
-                self.add_error("city", "Укажите город")
-            if not data.get("address"):
-                self.add_error("address", "Укажите адрес или пункт выдачи")
+        if not data.get("city"):
+            self.add_error("city", "Укажите город")
+        if not data.get("address"):
+            self.add_error("address", "Укажите адрес или пункт выдачи")
         return data

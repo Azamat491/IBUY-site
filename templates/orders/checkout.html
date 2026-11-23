@@ -37,7 +37,7 @@
             <label class="check">{{ form.agree }} <span>Согласен на обработку персональных данных по <a class="link-mint" href="{% url 'pages:privacy' %}" target="_blank">политике</a></span></label>
             {% if form.agree.errors %}<ul class="errorlist">{% for e in form.agree.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
           </div>
-          <div class="notice"><span aria-hidden="true">i</span><p>После оформления консультант <b>@{{ TG_ADMIN }}</b> свяжется с вами, подтвердит наличие, рассчитает доставку и пришлёт реквизиты. Оплата в ₽, $ или ¥: карты РФ, криптовалюта, Alipay.</p></div>
+          <div class="notice"><span aria-hidden="true">i</span><p>После оформления консультант <b>@{{ TG_ADMIN }}</b> свяжется с вами, подтвердит наличие и пришлёт реквизиты. Доставку СДЭКом или Яндексом оплачивает покупатель по тарифу службы. Оплата в ₽, $ или ¥: карты РФ, криптовалюта, Alipay.</p></div>
           <button class="btn btn--mint" type="submit">подтвердить заказ <span class="arr">→</span></button>
         </form>
 
