@@ -23,10 +23,10 @@ export function flyToCart(form) {
   const dy = b.top + b.height / 2 - (a.top + a.height / 2);
   return new Promise((resolve) => {
     gsap.timeline({ onComplete: () => (clone.remove(), resolve()) })
-      .to(clone, { x: dx, duration: 0.75, ease: "power2.in" }, 0)
-      .to(clone, { y: dy, duration: 0.75, ease: "back.in(1.4)" }, 0)
-      .to(clone, { scale: 28 / Math.max(a.width, a.height), borderRadius: "50%", duration: 0.6, ease: "expo.out" }, 0)
-      .to(clone, { opacity: 0, duration: 0.15 }, 0.65)
-      .fromTo(target, { scale: 1 }, { scale: 1.35, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" }, 0.68);
+      .to(clone, { scale: 28 / Math.max(a.width, a.height), borderRadius: "50%", duration: 0.7, ease: "power3.out" }, 0)
+      .to(clone, { x: dx, duration: 0.95, ease: "power2.inOut" }, 0.1)
+      .to(clone, { y: dy, duration: 0.95, ease: "power3.inOut" }, 0.1)
+      .to(clone, { opacity: 0, duration: 0.25 }, 0.85)
+      .fromTo(target, { scale: 1 }, { scale: 1.25, duration: 0.3, yoyo: true, repeat: 1, ease: "power2.out" }, 0.9);
   });
 }

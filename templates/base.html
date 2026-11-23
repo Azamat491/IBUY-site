@@ -10,7 +10,9 @@
   <meta property="og:site_name" content="IBUY">
   <meta property="og:title" content="{% block og_title %}IBUY — вещи под заказ и в наличии{% endblock %}">
   {% block og_image %}{% endblock %}
-  <script>try{if(!sessionStorage.getItem("ibuy-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("intro-pending")}catch(e){}</script>
+  <meta name="ibuy-intro" content="{% static 'img/intro-mountains.webp' %}|{% static 'img/intro-mountains-m.webp' %}">
+  <meta name="ibuy-channel" content="{{ TG_CHANNEL_URL }}">
+  <script>try{if(!sessionStorage.getItem("ibuy-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("intro-pending");var u=document.querySelector('meta[name="ibuy-intro"]').content.split("|"),l=document.createElement("link");l.rel="preload";l.as="image";l.href=innerWidth<700?u[1]:u[0];document.head.appendChild(l)}}catch(e){}</script>
   <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

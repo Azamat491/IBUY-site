@@ -13,8 +13,8 @@ export function initCursor() {
   const frame = el.querySelector(".cursor__frame");
   const label = el.querySelector(".cursor__label");
 
-  const fx = gsap.quickTo(frame, "x", { duration: 0.35, ease: "power3.out" });
-  const fy = gsap.quickTo(frame, "y", { duration: 0.35, ease: "power3.out" });
+  const fx = gsap.quickTo(frame, "x", { duration: 0.55, ease: "power3.out" });
+  const fy = gsap.quickTo(frame, "y", { duration: 0.55, ease: "power3.out" });
   const cross = el.querySelector(".cursor__cross");
   const cx = gsap.quickSetter(cross, "x", "px");
   const cy = gsap.quickSetter(cross, "y", "px");

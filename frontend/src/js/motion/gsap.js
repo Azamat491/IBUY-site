@@ -6,6 +6,6 @@ import { SplitText } from "gsap/SplitText";
 gsap.registerPlugin(ScrollTrigger, SplitText, ScrambleTextPlugin);
 
 // Кривые и длительности совпадают с токенами в tokens.css.
-gsap.defaults({ ease: "expo.out", duration: 0.9 });
+gsap.defaults({ ease: "power3.out", duration: 1.2 });
 
 export { gsap, ScrollTrigger, SplitText };

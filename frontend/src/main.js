@@ -28,7 +28,7 @@ function init() {
     return;
   }
   // Анимации первого экрана ждут, пока уедет шторка интро.
-  window.__ibuyIntroDelay = runIntro();
+  window.__ibuyIntro = runIntro();
   initSmoothScroll();
   initTransitions();
   if (finePointer()) initCursor();

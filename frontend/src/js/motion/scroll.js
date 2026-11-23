@@ -5,7 +5,7 @@ import { gsap, ScrollTrigger } from "./gsap.js";
 export let lenis = null;
 
 export function initSmoothScroll() {
-  lenis = new Lenis({ lerp: 0.11, anchors: { offset: -80 }, prevent: (node) => node.closest("[data-lenis-prevent]") });
+  lenis = new Lenis({ lerp: 0.075, wheelMultiplier: 0.9, anchors: { offset: -80 }, prevent: (node) => node.closest("[data-lenis-prevent]") });
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
