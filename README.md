@@ -5,6 +5,8 @@ Telegram: [@IBUYrussia](https://t.me/IBUYrussia) · консультант [@IBU
 
 Стек: **Django 5.2** (Python 3.12+) · **Vite** (сборка CSS/JS) · SQLite в разработке, PostgreSQL на продакшене.
 
+**Запуск на VPS и подключение домена — пошагово: [docs/DEPLOY.md](docs/DEPLOY.md).**
+
 ## Быстрый старт
 
 ```bash
@@ -56,7 +58,7 @@ npm run watch                   # пересборка при изменения
 
 ## Админка: как добавить вещь
 
-**Каталог → Товары → Добавить**: бренд, название, категория, цена (старая цена — для скидки),
+**Каталог → Товары → «Добавить из Telegram»** — вставьте ссылку на пост, и сайт сам заполнит бренд, название, категорию, размер, состояние, цену и загрузит фото. Или **«Добавить»** вручную: бренд, название, категория, цена (старая цена — для скидки),
 состояние (например `9.5`) или «новая вещь», номер поста в канале, размеры с остатком, фото.
 Пока фото нет, на сайте показывается технический эскиз вещи.
 
@@ -86,13 +88,8 @@ docs/              анимации, план работ
 DJANGO_DEBUG=1 python manage.py test apps
 ```
 
-## Продакшен (кратко)
+## Продакшен
 
-```bash
-DJANGO_DEBUG=0 DJANGO_SECRET_KEY=<длинный-случайный-ключ> DJANGO_ALLOWED_HOSTS=ibuyrussia.ru \
-DATABASE_URL=postgres://… python manage.py collectstatic --noinput && python manage.py migrate
-gunicorn config.wsgi --bind 0.0.0.0:8000
-```
-
-Статику раздаёт WhiteNoise; медиа (`/media/`, фото товаров) — веб-сервер (nginx) или объектное хранилище.
-Включите HTTPS на хостинге; после этого можно добавить `SECURE_SSL_REDIRECT` и HSTS.
+Всё описано в [docs/DEPLOY.md](docs/DEPLOY.md): `deploy/install.sh` ставит nginx + gunicorn (systemd),
+SQLite и фото в `/var/lib/ibuy`, ежедневные копии, файрвол; `deploy/https.sh` — сертификат Let's Encrypt;
+`deploy/telegram.sh` — уведомления; `deploy/update.sh` — обновление.
