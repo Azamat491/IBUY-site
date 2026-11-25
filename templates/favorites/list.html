@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% load ibuy %}
+{% block page_id %}favorites{% endblock %}
+{% block title %}Избранное — IBUY{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>избранное</span></div>
+    <div class="panel-body">
+      <div class="panel-head">
+        <h1 class="display" data-animate="page-title">Избранное</h1>
+        <p class="cap">Вещи, которые вам понравились. Список хранится в этом браузере.</p>
+      </div>
+      {% if products %}
+        <div class="grid" data-animate="stagger">{% for product in products %}{% include "shop/_card.html" %}{% endfor %}</div>
+      {% else %}
+        <div class="empty">
+          <p>Пока пусто. Нажмите на сердечко у вещи — она появится здесь.</p>
+          <a class="btn btn--mint btn--sm" href="{% url 'shop:catalog' %}" data-animate="magnetic">смотреть наличие</a>
+        </div>
+      {% endif %}
+    </div>
+    <div class="corners corners--bottom"><span>избранное</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+{% endblock %}

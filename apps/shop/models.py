@@ -91,8 +91,17 @@ class ProductQuerySet(models.QuerySet):
     def published(self):
         return self.filter(is_published=True)
 
-    def available(self):
+    def buyable(self):
+        """Всё, что можно купить: наличие и вещи под заказ."""
         return self.published().filter(status=Product.Status.AVAILABLE)
+
+    def available(self):
+        """Вещи в наличии."""
+        return self.buyable().filter(kind=Product.Kind.STOCK)
+
+    def preorder(self):
+        """Вещи под заказ (выкупаем после оплаты)."""
+        return self.buyable().filter(kind=Product.Kind.ORDER)
 
 
 
@@ -101,6 +110,18 @@ class Product(models.Model):
         AVAILABLE = "available", "в наличии"
         RESERVED = "reserved", "забронировано"
         SOLD = "sold", "продано"
+
+    class Kind(models.TextChoices):
+        STOCK = "stock", "в наличии"
+        ORDER = "order", "под заказ"
+
+    class Origin(models.TextChoices):
+        NONE = "", "—"
+        CHINA = "cn", "Китай"
+        KOREA = "kr", "Южная Корея"
+
+    # Условия «под заказ» (цены в подборках действуют 7 дней, без учёта доставки).
+    PREORDER_MAX_QTY = 5
 
     title = models.CharField("название", max_length=200)
     slug = models.SlugField(max_length=220, unique=True, blank=True)
@@ -124,6 +145,9 @@ class Product(models.Model):
 
     sketch = models.CharField("эскиз", max_length=20, choices=SKETCHES, blank=True,
                               help_text="Если пусто — берётся из категории")
+    kind = models.CharField("тип", max_length=8, choices=Kind.choices, default=Kind.STOCK,
+                            help_text="«Под заказ» — вещи, которые выкупаем после оплаты; показываются в разделе «Под заказ»")
+    origin = models.CharField("откуда везём", max_length=2, choices=Origin.choices, blank=True, default="")
     status = models.CharField("статус", max_length=12, choices=Status.choices, default=Status.AVAILABLE)
     is_published = models.BooleanField("опубликован", default=True)
     is_featured = models.BooleanField("на главной", default=False)
@@ -159,6 +183,30 @@ class Product(models.Model):
         return self.title
 
     @property
+    def display_title(self):
+        """Название без бренда в начале (бренд и так подписан над названием)."""
+        title = self.title
+        if title.startswith("D&G "):
+            title = title[4:]
+        if self.brand and title.lower().startswith(self.brand.name.lower() + " "):
+            title = title[len(self.brand.name):].strip()
+        return title or self.title
+
+    @property
+    def condition_label(self):
+        if self.is_new:
+            return "новое"
+        if self.condition is None:
+            return "уточняйте"
+        from decimal import Decimal
+
+        return f"{Decimal(str(self.condition)).normalize():f}".replace(".", ",") + "/10"
+
+    @property
+    def is_preorder(self):
+        return self.kind == self.Kind.ORDER
+
+    @property
     def discount(self):
         if self.old_price and self.old_price > self.price:
             return round((1 - self.price / self.old_price) * 100)
@@ -192,7 +240,9 @@ class Product(models.Model):
         return rows
 
     def refresh_status(self):
-        """Помечает товар проданным, если закончились все размеры."""
+        """Помечает товар проданным, если закончились все размеры. Вещи под заказ не заканчиваются."""
+        if self.is_preorder:
+            return
         if self.status == self.Status.AVAILABLE and not self.variants.filter(stock__gt=0).exists():
             self.status = self.Status.SOLD
             self.save(update_fields=["status", "updated"])
@@ -210,6 +260,11 @@ class Variant(models.Model):
         ordering = ("sort_order", "id")
         verbose_name = "размер"
         verbose_name_plural = "размеры и остатки"
+
+    @property
+    def max_qty(self):
+        """Сколько можно положить в корзину."""
+        return self.product.PREORDER_MAX_QTY if self.product.is_preorder else self.stock
 
     def __str__(self):
         return f"{self.product} — {self.size}"

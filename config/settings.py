@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     "apps.orders",
     "apps.leads",
     "apps.pages",
+    "apps.favorites",
 ]
 
 MIDDLEWARE = [
@@ -66,6 +67,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "apps.pages.context_processors.site",
                 "apps.cart.context_processors.cart",
+                "apps.favorites.context_processors.favorites",
             ],
         },
     },

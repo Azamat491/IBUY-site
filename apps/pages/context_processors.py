@@ -4,7 +4,7 @@ from apps.shop.models import Category
 
 NAV = [
     ("shop:catalog", "наличие"),
-    ("leads:order", "под заказ"),
+    ("shop:preorder", "под заказ"),
     ("leads:sell", "продать"),
     ("pages:faq", "вопросы"),
 ]

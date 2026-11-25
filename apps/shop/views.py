@@ -20,9 +20,12 @@ def with_cards(qs):
     )
 
 
-def catalog(request, category_slug=None, brand_slug=None):
-    base = Product.objects.available()
+def catalog(request, category_slug=None, brand_slug=None, preorder=False):
+    """Каталог наличия, а с preorder=True — раздел «Под заказ» (категория — параметром ?cat=)."""
+    pool = Product.objects.preorder() if preorder else Product.objects.available()
+    base = pool
     category = brand = None
+    category_slug = category_slug or (request.GET.get("cat") if preorder else None)
     if category_slug:
         category = get_object_or_404(Category, slug=category_slug)
         base = base.filter(category=category)
@@ -40,7 +43,7 @@ def catalog(request, category_slug=None, brand_slug=None):
         qs = qs.filter(brand__slug__in=sel_brands)
     sel_sizes = g.getlist("size")
     if sel_sizes:
-        qs = qs.filter(variants__size__in=sel_sizes, variants__stock__gt=0)
+        qs = qs.filter(variants__size__in=sel_sizes) if preorder else qs.filter(variants__size__in=sel_sizes, variants__stock__gt=0)
     if g.get("sale"):
         qs = qs.filter(old_price__isnull=False)
     if g.get("new"):
@@ -61,17 +64,18 @@ def catalog(request, category_slug=None, brand_slug=None):
 
     facets = {
         "categories": Category.objects.annotate(
-            n=Count("products", filter=Q(products__in=Product.objects.available()))
+            n=Count("products", filter=Q(products__in=pool))
         ).filter(n__gt=0).order_by("sort_order", "name"),
         "brands": Brand.objects.filter(products__in=base).annotate(n=Count("products", distinct=True)).order_by("name"),
         "sizes": sorted(
-            set(base.filter(variants__stock__gt=0).values_list("variants__size", flat=True)),
+            set((base if preorder else base.filter(variants__stock__gt=0)).values_list("variants__size", flat=True)) - {None},
             key=size_key,
         ),
         "price": base.aggregate(lo=Min("price"), hi=Max("price")),
     }
     params = g.copy()
     params.pop("page", None)
+    params.pop("cat", None)
 
     return render(request, "shop/catalog.html", {
         "page": page,
@@ -86,7 +90,12 @@ def catalog(request, category_slug=None, brand_slug=None):
         "sel_sizes": sel_sizes,
         "querystring": params.urlencode(),
         "has_filters": any(k in g for k in ("q", "brand", "size", "sale", "new", "min", "max")),
+        "preorder": preorder,
     })
+
+
+def preorder(request):
+    return catalog(request, preorder=True)
 
 
 SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"]
@@ -105,8 +114,9 @@ def size_key(s):
 def product_detail(request, slug):
     product = get_object_or_404(with_cards(Product.objects.published()), slug=slug)
     # Проданные вещи остаются доступны по ссылке (SEO, старые посты), но с пометкой.
+    pool = Product.objects.preorder() if product.is_preorder else Product.objects.available()
     related = with_cards(
-        Product.objects.available().exclude(pk=product.pk).filter(
+        pool.exclude(pk=product.pk).filter(
             Q(category=product.category) | Q(brand=product.brand)
         )
     )[:8]

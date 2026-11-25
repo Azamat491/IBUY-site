@@ -34,7 +34,37 @@
   --dur: .3s;
   --dur-slow: .6s;
 
+  /* --- Тема. Брендовые --black/--white/--mint постоянны (чёрный — «чернила» на мятном).
+     Ниже — цвета, которые меняются вместе с темой. По умолчанию тёмная. --- */
+  --bg: #070707;
+  --fg: #F3F6F5;
+  --surface: #111312;
+  --surface-2: #181B1A;
+  --muted: #8C9491;
+  --muted-2: #5E6663;
+  --line: rgba(243, 246, 245, .14);
+  --line-strong: rgba(243, 246, 245, .32);
+  --accent-text: #B0DED3;     /* мятный как текст и линии на фоне страницы */
+  --header-bg: rgba(7, 7, 7, .86);
+  --tick-off: #2E3331;
+
   color-scheme: dark;
+}
+
+/* Светлая тема: белый фон, чёрный текст, мятный остаётся акцентом. */
+:root[data-theme="light"] {
+  --bg: #F6F8F7;
+  --fg: #070707;
+  --surface: #FFFFFF;
+  --surface-2: #EBF0EE;
+  --muted: #5B6461;
+  --muted-2: #A3ACA9;
+  --line: rgba(7, 7, 7, .12);
+  --line-strong: rgba(7, 7, 7, .3);
+  --accent-text: #2B7A69;     /* мятный на белом не читается — берём глубокий бирюзовый */
+  --header-bg: rgba(246, 248, 247, .86);
+  --tick-off: #D3DBD8;
+  color-scheme: light;
 }
 
 @media (min-width: 900px) {

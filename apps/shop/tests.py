@@ -133,3 +133,48 @@ class TelegramAdminImportTests(TestCase):
         self.assertEqual(p.variants.get().size, "44 (29 см)")
         self.assertEqual(self.client.get(reverse("admin:shop_product_from_tg")).status_code, 200)
         self.assertContains(self.client.get(reverse("admin:shop_product_changelist")), "Добавить из Telegram")
+
+
+class FavoritesAndPreorderTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.cat = Category.objects.create(name="Обувь", sketch="shoe")
+        cls.stock = Product.objects.create(title="Sneakers", category=cls.cat, price=1000, condition="9")
+        cls.sv = Variant.objects.create(product=cls.stock, size="42", stock=1)
+        cls.pre = Product.objects.create(title="Tabi", category=cls.cat, price=24600, kind=Product.Kind.ORDER,
+                                         origin=Product.Origin.KOREA)
+        cls.pv = Variant.objects.create(product=cls.pre, size="40", stock=1)
+
+    def test_sections_are_separate(self):
+        self.assertEqual(list(self.client.get(reverse("shop:catalog")).context["products"]), [self.stock])
+        r = self.client.get(reverse("shop:preorder"))
+        self.assertEqual(list(r.context["products"]), [self.pre])
+        self.assertContains(r, "без доставки")
+        self.assertEqual(list(self.client.get(reverse("shop:preorder"), {"cat": "obuv"}).context["products"]), [self.pre])
+
+    def test_card_labels(self):
+        r = self.client.get(reverse("shop:catalog"))
+        self.assertContains(r, "Состояние:")
+        self.assertContains(r, "Размер:")
+        self.assertEqual(self.pre.condition_label, "уточняйте")
+        self.assertEqual(self.stock.condition_label, "9/10")
+
+    def test_favorites_toggle(self):
+        url = reverse("favorites:toggle")
+        r = self.client.post(url, {"product": self.stock.pk}, HTTP_X_REQUESTED_WITH="fetch")
+        self.assertEqual(r.json(), {"ok": True, "active": True, "count": 1})
+        self.assertEqual(list(self.client.get(reverse("favorites:list")).context["products"]), [self.stock])
+        r = self.client.post(url, {"product": self.stock.pk, "next": "https://evil.example/"})
+        self.assertRedirects(r, "/", fetch_redirect_response=False)  # чужие адреса для возврата не принимаем
+        self.assertEqual(self.client.get(reverse("favorites:list")).context["products"], [])
+
+    def test_preorder_checkout_keeps_item(self):
+        self.client.post(reverse("cart:add"), {"variant": self.pv.pk})
+        self.client.post(reverse("cart:add"), {"variant": self.pv.pk})
+        self.client.post(reverse("orders:checkout"), {
+            "name": "Тест", "phone": "+7 900 123-45-67", "delivery": "cdek", "city": "Москва", "address": "ПВЗ", "agree": "on",
+        })
+        from apps.orders.models import Order
+        self.assertEqual(Order.objects.get().total, 2 * 24600)
+        self.pre.refresh_from_db(); self.pv.refresh_from_db()
+        self.assertEqual((self.pre.status, self.pv.stock), (Product.Status.AVAILABLE, 1))

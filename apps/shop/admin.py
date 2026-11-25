@@ -35,9 +35,61 @@ def guess_brand(title):
     return None, title
 
 
+# Подсказки размеров (выбрать из списка или вписать свой, например «44 (29 см)»).
+SIZE_SUGGESTIONS = (
+    ["One Size", "XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL"]
+    + [f"{n}" for n in range(44, 58, 2)]          # одежда EU: 44–56
+    + [f"{n}" for n in range(28, 37)]             # джинсы: 28–36
+    + [f"{n}" for n in range(36, 47)]             # обувь EU: 36–46
+)
+
+# Состояние: «новое» или оценка по 10-балльной шкале.
+CONDITION_CHOICES = [("new", "новое")] + [
+    (str(v), f"{v:g}/10".replace(".", ",")) for v in [10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5, 5]
+]
+
+
+class SizeInput(forms.TextInput):
+    def __init__(self):
+        super().__init__(attrs={"list": "ibuy-sizes", "placeholder": "выберите или впишите", "autocomplete": "off"})
+
+
 class VariantInline(admin.TabularInline):
     model = Variant
     extra = 1
+
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "size":
+            kwargs["widget"] = SizeInput()
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
+
+class ProductForm(forms.ModelForm):
+    condition_choice = forms.ChoiceField(label="Состояние", choices=CONDITION_CHOICES, initial="9")
+
+    class Meta:
+        model = Product
+        exclude = ("condition", "is_new")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        p = self.instance
+        if p.pk:
+            if p.is_new or p.condition is None:
+                self.initial["condition_choice"] = "new"
+            else:
+                value = f"{p.condition.normalize():f}"
+                if value not in dict(CONDITION_CHOICES):
+                    self.fields["condition_choice"].choices = CONDITION_CHOICES + [(value, f"{value}/10")]
+                self.initial["condition_choice"] = value
+
+    def save(self, commit=True):
+        from decimal import Decimal
+
+        choice = self.cleaned_data["condition_choice"]
+        self.instance.is_new = choice == "new"
+        self.instance.condition = None if choice == "new" else Decimal(choice)
+        return super().save(commit)
 
 
 class ImageInline(admin.TabularInline):
@@ -55,10 +107,12 @@ class ImageInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ("thumb", "full_title", "price_display", "sizes", "status", "is_published", "is_featured", "created")
+    form = ProductForm
+    change_form_template = "admin/shop/product/change_form.html"
+    list_display = ("thumb", "full_title", "price_display", "sizes", "kind", "status", "is_published", "is_featured", "created")
     list_display_links = ("thumb", "full_title")
     list_editable = ("status", "is_published", "is_featured")
-    list_filter = ("status", "is_published", "category", "brand")
+    list_filter = ("kind", "status", "is_published", "category", "brand", "origin")
     search_fields = ("title", "brand__name", "description", "tg_post_id")
     autocomplete_fields = ("brand",)
     inlines = (VariantInline, ImageInline)
@@ -66,14 +120,18 @@ class ProductAdmin(admin.ModelAdmin):
     change_list_template = "admin/shop/product/change_list.html"
     save_on_top = True
     fieldsets = (
-        (None, {"fields": ("brand", "title", "category", "description")}),
+        (None, {"fields": (("kind", "origin"), "brand", "title", "category", "description")}),
         ("Цена", {"fields": (("price", "old_price"),)}),
-        ("Состояние", {"fields": (("condition", "is_new"), "condition_note", "measurements")}),
+        ("Состояние", {"fields": ("condition_choice", "condition_note", "measurements")}),
         ("Публикация", {"fields": (("status", "is_published", "is_featured"), "tg_post_id", "sketch", "slug")}),
     )
 
     def get_queryset(self, request):
         return super().get_queryset(request).select_related("brand").prefetch_related("images", "variants")
+
+    def render_change_form(self, request, context, *args, **kwargs):
+        context["size_suggestions"] = list(dict.fromkeys(SIZE_SUGGESTIONS))
+        return super().render_change_form(request, context, *args, **kwargs)
 
     # --- Telegram ---------------------------------------------------------
     def get_urls(self):
@@ -113,6 +171,8 @@ class ProductAdmin(admin.ModelAdmin):
             price=data["price"] or 0, old_price=data["old_price"], condition=data["condition"],
             is_new=data["is_new"], condition_note=data["condition_note"][:200], description=data["description"],
             sketch=data["sketch"], tg_post_id=post.id,
+            kind=Product.Kind.ORDER if data["preorder"] else Product.Kind.STOCK,
+            origin=data["origin"] if data["preorder"] else "",
             # Без цены не публикуем — пусть менеджер проверит.
             is_published=bool(data["price"]),
         )

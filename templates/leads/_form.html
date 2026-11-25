@@ -23,7 +23,7 @@
       {% include "partials/field.html" with f=form.contact %}
     </div>
     <div class="field">
-      <label class="check">{{ form.agree }} <span>Согласен на обработку персональных данных по <a href="{% url 'pages:privacy' %}" target="_blank">политике</a></span></label>
+      <label class="check">{{ form.agree }} <span>Согласен на обработку персональных данных</span></label>
       {% if form.agree.errors %}<ul class="errorlist">{% for e in form.agree.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
     </div>
     <div class="idcard__foot">

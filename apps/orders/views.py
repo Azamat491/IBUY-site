@@ -43,11 +43,12 @@ def place_order(form, lines):
     total = 0
     for line in lines:
         v = Variant.objects.select_for_update().select_related("product").get(pk=line["variant"].pk)
-        if v.stock < line["qty"] or not v.product.is_available:
+        if not v.product.is_available or (not v.product.is_preorder and v.stock < line["qty"]):
             raise OutOfStock(v.product.full_title)
-        v.stock -= line["qty"]
-        v.save(update_fields=["stock"])
-        v.product.refresh_status()
+        if not v.product.is_preorder:  # вещи под заказ выкупаем после оплаты — остаток не списываем
+            v.stock -= line["qty"]
+            v.save(update_fields=["stock"])
+            v.product.refresh_status()
         OrderItem.objects.create(order=order, product=v.product, variant=v, title=v.product.full_title,
                                  size=v.size, price=v.product.price, qty=line["qty"])
         total += v.product.price * line["qty"]
@@ -58,7 +59,9 @@ def place_order(form, lines):
 
 def order_message(request, order):
     items = "\n".join(
-        f"• {escape(i.title)} — {escape(i.size)} × {i.qty} = {rub(i.total)}" for i in order.items.all()
+        f"• {escape(i.title)} — {escape(i.size)} × {i.qty} = {rub(i.total)}"
+        + (" (под заказ)" if i.product and i.product.is_preorder else "")
+        for i in order.items.all()
     )
     tg = f"@{order.telegram}" if order.telegram else "—"
     admin_url = request.build_absolute_uri(f"/admin/orders/order/{order.pk}/change/")

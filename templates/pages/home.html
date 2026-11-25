@@ -46,7 +46,7 @@
         <div><dt>в наличии</dt><dd>{{ stats.n }} {{ stats.n|plural:"позиция,позиции,позиций" }}</dd></div>
         <div><dt>цены</dt><dd>{% if stats.lo %}от {{ stats.lo|rub }}{% else %}—{% endif %}</dd></div>
         <div><dt>из китая до мск</dt><dd>от 2 дней</dd></div>
-        <div><dt>в telegram</dt><dd>2 100+</dd></div>
+        <div><dt>telegram-канал</dt><dd>2 100+ подписчиков</dd></div>
       </dl>
 
       <div class="panel-head" style="margin-top:48px">
@@ -63,6 +63,27 @@
   </div>
 </section>
 
+{% if preorder %}
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>代购 · 구매대행</span></div>
+    <div class="panel-body" style="padding-top:28px">
+      <div class="panel-head">
+        <div>
+          <h2 class="display" data-animate="page-title">Под заказ</h2>
+          <p class="cap muted" style="margin-top:10px">Выкупим после оплаты и привезём. Цены без учёта доставки.</p>
+        </div>
+        <a class="link" href="{% url 'shop:preorder' %}">все вещи под заказ →</a>
+      </div>
+      <div class="grid" data-animate="stagger">
+        {% for product in preorder %}{% include "shop/_card.html" %}{% endfor %}
+      </div>
+    </div>
+    <div class="corners corners--bottom"><span>под заказ</span><span>CN · KR → RU</span></div>
+  </div>
+</section>
+{% endif %}
+
 <section class="panel coal">
   <div class="wrap">
     <div class="corners"><span>IBUY</span><span>услуги</span></div>
@@ -72,9 +93,9 @@
           <span class="service__n">01 |</span><h3>Наличие</h3>
           <p>Вещи с оценкой состояния по 10-балльной шкале и живыми фото в канале.</p><span class="arr">→</span>
         </a>
-        <a class="service" href="{% url 'leads:order' %}">
+        <a class="service" href="{% url 'shop:preorder' %}">
           <span class="service__n">02 |</span><h3>Под заказ</h3>
-          <p>Найдём и выкупим нужную модель в Китае или Южной Корее и привезём в Россию.</p><span class="arr">→</span>
+          <p>Подборки вещей из Китая и Южной Кореи — или найдём нужную модель по вашей заявке.</p><span class="arr">→</span>
         </a>
         <a class="service" href="{% url 'leads:sell' %}">
           <span class="service__n">03 |</span><h3>Выкуп и реализация</h3>

@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% load ibuy %}
 {% block page_id %}catalog{% endblock %}
-{% block title %}{% if brand %}{{ brand.name }} — {% elif category %}{{ category.name }} — {% endif %}наличие IBUY{% endblock %}
-{% block description %}{% if brand %}{{ brand.name }} в наличии в IBUY.{% elif category %}{{ category.name }} в наличии в IBUY.{% else %}Наличие IBUY: дизайнерская одежда, обувь и аксессуары с оценкой состояния.{% endif %} Привезём под заказ из Китая и Южной Кореи.{% endblock %}
+{% block title %}{% if brand %}{{ brand.name }} — {% elif category %}{{ category.name }} — {% endif %}{% if preorder %}под заказ{% else %}наличие{% endif %} IBUY{% endblock %}
+{% block description %}{% if preorder %}Вещи под заказ из Китая и Южной Кореи: выкупим после оплаты и привезём. Цены без учёта доставки.{% elif brand %}{{ brand.name }} в наличии в IBUY.{% elif category %}{{ category.name }} в наличии в IBUY.{% else %}Наличие IBUY: дизайнерская одежда, обувь и аксессуары с оценкой состояния.{% endif %} Привезём под заказ из Китая и Южной Кореи.{% endblock %}
 {% block content %}
 <section class="panel">
   <div class="wrap">
@@ -11,10 +11,12 @@
       <div>
         <ol class="crumbs">
           <li><a href="{% url 'pages:home' %}">главная</a></li>
-          {% if category or brand %}<li><a href="{% url 'shop:catalog' %}">наличие</a></li>{% endif %}
+          {% if preorder %}{% if category %}<li><a href="{% url 'shop:preorder' %}">под заказ</a></li>{% endif %}
+          {% elif category or brand %}<li><a href="{% url 'shop:catalog' %}">наличие</a></li>{% endif %}
           {% if brand %}<li><a href="{% url 'shop:brands' %}">бренды</a></li>{% endif %}
         </ol>
-        <h1 class="display" style="margin-top:12px" data-animate="page-title">{% if brand %}{{ brand.name }}{% elif category %}{{ category.name }}{% else %}В наличии{% endif %}</h1>
+        <h1 class="display" style="margin-top:12px" data-animate="page-title">{% if brand %}{{ brand.name }}{% elif category %}{{ category.name }}{% elif preorder %}Под заказ{% else %}В наличии{% endif %}</h1>
+        {% if preorder %}<p class="cap muted" style="margin-top:12px;max-width:52ch">Вещи, которые выкупим после оплаты и привезём из Китая или Южной Кореи. Цены без учёта доставки и актуальны 7 дней. <a class="link-mint" href="{% url 'pages:delivery' %}">Доставка →</a></p>{% endif %}
       </div>
       <p class="catalog__count">{{ page.paginator.count }} {{ page.paginator.count|plural:"позиция,позиции,позиций" }}</p>
     </div>
@@ -27,14 +29,22 @@
         </div>
         <form class="filters" method="get" id="filters-form">
           {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+          {% if preorder and category %}<input type="hidden" name="cat" value="{{ category.slug }}">{% endif %}
 
           <div class="filters__group">
             <h3>категория</h3>
             <div class="filters__list">
+              {% if preorder %}
+                <a href="{% url 'shop:preorder' %}{% if querystring %}?{{ querystring }}{% endif %}" class="{% if not category %}is-active{% endif %}"><span>все</span></a>
+                {% for c in facets.categories %}
+                  <a href="{% url 'shop:preorder' %}?cat={{ c.slug }}{% if querystring %}&amp;{{ querystring }}{% endif %}" class="{% if category == c %}is-active{% endif %}"><span>{{ c.name|lower }}</span> <small>{{ c.n }}</small></a>
+                {% endfor %}
+              {% else %}
               <a href="{% url 'shop:catalog' %}{% if request.GET %}?{{ querystring }}{% endif %}" class="{% if not category %}is-active{% endif %}"><span>все</span></a>
               {% for c in facets.categories %}
                 <a href="{{ c.get_absolute_url }}{% if request.GET %}?{{ querystring }}{% endif %}" class="{% if category == c %}is-active{% endif %}"><span>{{ c.name|lower }}</span> <small>{{ c.n }}</small></a>
               {% endfor %}
+              {% endif %}
             </div>
           </div>
 
@@ -85,7 +95,7 @@
 
       <div>
         <div class="toolbar">
-          <form class="search" method="get" role="search" action="{% url 'shop:catalog' %}">
+          <form class="search" method="get" role="search" action="{% if preorder %}{% url 'shop:preorder' %}{% else %}{% url 'shop:catalog' %}{% endif %}">
             <svg aria-hidden="true"><use href="#i-search"/></svg>
             <label class="sr" for="search">Поиск по наличию</label>
             <input id="search" type="search" name="q" value="{{ q }}" placeholder="бренд или модель">
@@ -124,7 +134,7 @@
           </nav>
         {% endif %}
 
-        <p class="cap muted" style="margin-top:28px">Не нашли модель или размер? <a class="link-mint" href="{% url 'leads:order' %}">Привезём под заказ</a>.</p>
+        <p class="cap muted" style="margin-top:28px">Не нашли модель или размер? <a class="link-mint" href="{% url 'leads:order' %}">Оставьте заявку — найдём и привезём</a>.</p>
       </div>
     </div>
     <div class="corners corners--bottom"><span>наличие</span><span>{% now "Y" %}</span></div>

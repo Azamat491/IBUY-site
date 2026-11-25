@@ -14,6 +14,7 @@ admin.site.index_title = "Магазин"
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("cart/", include("apps.cart.urls")),
+    path("favorites/", include("apps.favorites.urls")),
     path("checkout/", include("apps.orders.urls")),
     path("", include("apps.leads.urls")),
     path("", include("apps.shop.urls")),

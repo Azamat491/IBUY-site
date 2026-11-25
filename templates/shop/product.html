@@ -15,14 +15,15 @@
     <div class="corners"><span>IBUY</span><span>{% if product.tg_post_id %}пост {{ product.tg_post_id }}{% else %}@{{ TG_CHANNEL }}{% endif %}</span></div>
     <ol class="crumbs" style="margin-top:28px">
       <li><a href="{% url 'pages:home' %}">главная</a></li>
-      <li><a href="{% url 'shop:catalog' %}">наличие</a></li>
-      {% if product.category %}<li><a href="{{ product.category.get_absolute_url }}">{{ product.category.name|lower }}</a></li>{% endif %}
+      {% if product.is_preorder %}<li><a href="{% url 'shop:preorder' %}">под заказ</a></li>{% else %}<li><a href="{% url 'shop:catalog' %}">наличие</a></li>{% endif %}
+      {% if product.category %}<li><a href="{% if product.is_preorder %}{% url 'shop:preorder' %}?cat={{ product.category.slug }}{% else %}{{ product.category.get_absolute_url }}{% endif %}">{{ product.category.name|lower }}</a></li>{% endif %}
       {% if product.brand %}<li><a href="{{ product.brand.get_absolute_url }}">{{ product.brand.name }}</a></li>{% endif %}
     </ol>
 
     <div class="product">
       <div class="gallery" data-animate="gallery">
         {% with imgs=product.images.all %}
+        <div class="gallery__stage">
         <div class="gallery__main" id="gallery-main" tabindex="0" aria-label="Фото товара, листайте" {% if product.images.all|length > 1 %}data-cursor="листать"{% endif %}>
           {% for img in imgs %}
             <div class="gallery__slide"><img {% if forloop.first %}style="view-transition-name: product-photo" {% endif %}src="{{ img.image.url }}" alt="{{ img.alt|default:product.full_title }}{% if not forloop.first %}, фото {{ forloop.counter }}{% endif %}" {% if not forloop.first %}loading="lazy"{% endif %} decoding="async"></div>
@@ -31,7 +32,13 @@
           {% endfor %}
         </div>
         {% if imgs|length > 1 %}
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+          {# Стрелки включает JS; без него фото листаются свайпом и миниатюрами. #}
+          <button class="gallery__arrow gallery__arrow--prev" id="gallery-prev" type="button" aria-label="Предыдущее фото" hidden><svg aria-hidden="true"><use href="#i-arrow-l"/></svg></button>
+          <button class="gallery__arrow gallery__arrow--next" id="gallery-next" type="button" aria-label="Следующее фото" hidden><svg aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+        {% endif %}
+        </div>
+        {% if imgs|length > 1 %}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0">
             <div class="gallery__thumbs" id="gallery-thumbs">
               {% for img in imgs %}<button type="button" aria-label="Фото {{ forloop.counter }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"><img src="{{ img.image.url }}" alt="" loading="lazy"></button>{% endfor %}
             </div>
@@ -46,13 +53,18 @@
       <div class="pinfo">
         <div>
           <p class="brand-label">{% if product.brand %}<a href="{{ product.brand.get_absolute_url }}" style="text-decoration:none">{{ product.brand.name }}</a>{% else %}IBUY{% endif %}</p>
-          <h1 class="pinfo__title" data-animate="page-title">{{ product.title }}</h1>
+          <h1 class="pinfo__title" data-animate="page-title">{{ product.display_title }}</h1>
+          {% if product.is_preorder %}<p class="cap muted" style="margin-top:8px">под заказ{% if product.origin %} · везём из: {{ product.get_origin_display }}{% endif %}</p>{% endif %}
         </div>
 
         <p class="price{% if product.discount %} price--sale{% endif %}">
           <span class="price__now">{{ product.price|rub }}</span>
           {% if product.discount %}<s class="price__was"><span class="sr">было </span>{{ product.old_price|rub }}</s><span class="badge" style="position:static">−{{ product.discount }}%</span>{% endif %}
+          {% if product.is_preorder %}<span class="price__note">без учёта доставки</span>{% endif %}
         </p>
+        {% if product.is_preorder %}
+          <div class="notice"><span aria-hidden="true">i</span><p>Вещь <b>под заказ</b>: выкупим её после оплаты и привезём{% if product.origin == "cn" %} из Китая — обычной доставкой 900 ₽/кг (15–18 дней) или авиа 3 400 ₽/кг (2–4 дня) до Москвы{% elif product.origin == "kr" %} из Южной Кореи — стоимость доставки консультант рассчитает индивидуально{% endif %}. Цена актуальна 7 дней.</p></div>
+        {% endif %}
 
         <dl class="spec">
           <div><dt>состояние</dt><dd>{% condition product %}</dd></div>
@@ -69,9 +81,11 @@
               <div class="sizes__head"><span aria-hidden="true">размер</span><a class="link" href="{% url 'pages:size_guide' %}">таблица размеров</a></div>
               <div class="chips">
                 {% for v in product.variants.all %}
-                  <label class="chip{% if not v.stock %} is-disabled{% endif %}">
-                    <input type="radio" name="variant" value="{{ v.pk }}" data-size="{{ v.size }}" required {% if not v.stock %}disabled{% endif %} {% if product.variants.all|length == 1 and v.stock %}checked{% endif %}>{{ v.size }}
+                  {% with ok=v.max_qty %}
+                  <label class="chip{% if not ok %} is-disabled{% endif %}">
+                    <input type="radio" name="variant" value="{{ v.pk }}" data-size="{{ v.size }}" required {% if not ok %}disabled{% endif %} {% if product.variants.all|length == 1 and ok %}checked{% endif %}>{{ v.size }}
                   </label>
+                  {% endwith %}
                 {% endfor %}
               </div>
             </fieldset>
@@ -82,7 +96,9 @@
             </div>
             {% if product.tg_post_id %}<a class="link" href="{{ TG_CHANNEL_URL }}/{{ product.tg_post_id }}" target="_blank" rel="noopener">фото и видео в канале →</a>{% endif %}
           </form>
+          {% include "shop/_fav.html" with big=1 %}
         {% else %}
+          {% include "shop/_fav.html" with big=1 %}
           <div class="sold-note">
             <p>Эта вещь {{ product.get_status_display }}. Можем найти такую же под заказ.</p>
             <a class="btn btn--mint btn--sm" style="margin-top:12px" href="{% url 'leads:order' %}?item={{ product.full_title|urlencode }}" data-animate="magnetic">заказать похожую</a>

@@ -73,6 +73,22 @@ ITEMS = [
 ]
 
 
+# Вещи под заказ из подборок #подзаказ (посты 578 и 596, Южная Корея; цены без учёта доставки).
+# Номер поста не ставим: подборка — один альбом на несколько вещей.
+# (бренд, название, категория, размер, цена, эскиз, пост-подборка)
+PREORDER = [
+    ("Polo Ralph Lauren", "Quarter Zip", "Лонгсливы", "L", 3000, "longsleeve", 578),
+    ("Miu Miu", "Cardholder", "Аксессуары", "One Size", 10800, "wallet", 578),
+    ("Maison Margiela", "Tabi", "Обувь", "40", 24600, "", 578),
+    ("Project G/R", "Polo Shirt", "Футболки", "1", 18590, "", 578),
+    ("1017 ALYX 9SM", "Hoodie", "Худи", "M", 8950, "", 578),
+    ("Golden Goose", "Sneakers", "Обувь", "40", 15300, "", 596),
+    ("Mastermind x Carhartt", "Jacket", "Куртки", "M", 26300, "", 596),
+    ("Sporty & Rich", "Longsleeve", "Лонгсливы", "S", 4800, "", 596),
+    ("Stone Island", "Reflective Coat", "Куртки", "L", 24570, "", 596),
+    ("Chrome Hearts", "Necklace", "Аксессуары", "One Size", 20790, "bracelet", 596),
+]
+
 FAQ = [
     ("Как купить вещь из наличия?",
      "Добавьте вещь в корзину и оформите заказ — консультант @{admin} свяжется с вами, подтвердит наличие и пришлёт реквизиты. Или нажмите «заказать в telegram» на карточке: сообщение с названием, размером и ценой наберётся само.", True),
@@ -85,7 +101,7 @@ FAQ = [
     ("Где почитать отзывы?",
      "Отзывы и ответы на частые вопросы собраны в закреплённых сообщениях канала https://t.me/{channel}", False),
     ("Сколько стоит и сколько идёт доставка под заказ?",
-     "Из Китая: обычный шип — 650 ₽ за кг, 13–15 дней до Москвы; авиа шип — 3 400 ₽ за кг, 2–3 дня до Москвы. Из Южной Кореи расчёт индивидуальный — напишите консультанту.", True),
+     "Из Китая: обычный шип — 900 ₽ за кг, 15–18 дней до Москвы; авиа шип — 3 400 ₽ за кг, 2–4 дня до Москвы. Из Южной Кореи расчёт индивидуальный — напишите консультанту.", True),
     ("Как доставляете по России?",
      "Из Москвы отправляем СДЭКом или Яндекс Доставкой — до пункта выдачи или по адресу. Доставку по России оплачивает покупатель.", True),
     ("Как оплатить заказ?",
@@ -125,6 +141,18 @@ class Command(BaseCommand):
             Variant.objects.create(product=p, size=size, stock=40 if post == 1732 else 1)
             created += 1
 
+        made = 0
+        for brand, title, cat, size, price, sketch, post in reversed(PREORDER):
+            b = Brand.objects.get_or_create(name=brand)[0]
+            p, created_ = Product.objects.get_or_create(
+                title=title, brand=b, kind=Product.Kind.ORDER,
+                defaults={"category": cats[cat], "price": price, "sketch": sketch, "origin": Product.Origin.KOREA,
+                          "description": f"Из подборки «под заказ» (пост {post} в канале). Цена без учёта доставки, действует 7 дней."},
+            )
+            if created_:
+                Variant.objects.create(product=p, size=size, stock=1)
+                made += 1
+
         from django.conf import settings
         for i, (q, a, home) in enumerate(FAQ):
             FaqItem.objects.get_or_create(question=q, defaults={
@@ -133,5 +161,5 @@ class Command(BaseCommand):
             })
 
         self.stdout.write(self.style.SUCCESS(
-            f"Готово: +{created} вещей, всего {Product.objects.count()} товаров, {Brand.objects.count()} брендов."
+            f"Готово: +{created} в наличии, +{made} под заказ; всего {Product.objects.count()} товаров, {Brand.objects.count()} брендов."
         ))

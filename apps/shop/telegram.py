@@ -166,6 +166,9 @@ def parse_text(text):
     low = title.lower()
     data["category"] = next((name for name, rx in CATEGORY_WORDS if re.search(rx, low)), "Аксессуары")
     data["sketch"] = next((k for k, rx in SKETCH_WORDS if re.search(rx, low)), "")
+    # «#подзаказ» в посте — вещь под заказ; откуда везём — по упоминанию страны.
+    data["preorder"] = bool(re.search(r"#под\s?заказ", text, re.I))
+    data["origin"] = "kr" if re.search(r"коре", text, re.I) else "cn" if re.search(r"кита", text, re.I) else ""
     extra = [ln.lstrip("-–• ").strip() for ln in lines[1:] if ln.startswith(("-", "–"))]
     data["description"] = "\n".join(extra)
     return data

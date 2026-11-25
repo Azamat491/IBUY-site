@@ -8,7 +8,7 @@ class StaticSitemap(Sitemap):
     changefreq = "weekly"
 
     def items(self):
-        return ["pages:home", "shop:catalog", "shop:brands", "leads:order", "leads:sell",
+        return ["pages:home", "shop:catalog", "shop:preorder", "shop:brands", "leads:order", "leads:sell",
                 "pages:faq", "pages:delivery", "pages:about", "pages:contacts", "pages:size_guide"]
 
     def location(self, item):

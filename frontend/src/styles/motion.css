@@ -19,7 +19,7 @@
 /* ---------- Курсор-прицел ---------- */
 .has-cursor, .has-cursor * { cursor: none !important; }
 .has-cursor input, .has-cursor textarea, .has-cursor select, .has-cursor [contenteditable] { cursor: auto !important; }
-.cursor { position: fixed; inset: 0 auto auto 0; z-index: 2147483000; pointer-events: none; color: var(--mint); opacity: 0; transition: opacity .25s, color .25s; }
+.cursor { position: fixed; inset: 0 auto auto 0; z-index: 2147483000; pointer-events: none; color: var(--accent-text); opacity: 0; transition: opacity .25s, color .25s; }
 .cursor.is-visible { opacity: 1; }
 .cursor.on-mint { color: var(--black); }
 .cursor[data-state="text"] { opacity: 0; }
@@ -56,16 +56,16 @@
   transition: opacity .35s, transform .6s var(--ease-out);
 }
 .cursor.is-down .cursor__label { transform: translate(-50%, -50%) scale(.9) !important; }
-.cursor.on-mint .cursor__label { background: var(--black); color: var(--mint); }
+.cursor.on-mint .cursor__label { background: var(--bg); color: var(--accent-text); }
 .cursor[data-state="view"] .cursor__label { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
 /* ---------- Интро: горы и визитки ---------- */
 .intro-pending::before {
-  content: ""; position: fixed; inset: 0; z-index: 9998; background: var(--black);
+  content: ""; position: fixed; inset: 0; z-index: 9998; background: var(--bg);
   animation: intro-failsafe .4s 5s forwards; /* если JS не загрузился — не держим экран */
 }
 @keyframes intro-failsafe { to { opacity: 0; visibility: hidden; } }
-.intro { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: var(--black); color: var(--white); }
+.intro { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: var(--bg); color: var(--fg); }
 .intro__bg, .intro__bg img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .intro__bg img { object-fit: cover; object-position: 50% 40%; filter: blur(3px) saturate(.9) brightness(.92); }
 .intro__haze {
@@ -122,6 +122,11 @@
 ::view-transition-group(site-header) { animation-duration: 0s; }
 ::view-transition-group(product-photo) { animation-duration: .95s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); z-index: 2; }
 ::view-transition-old(product-photo), ::view-transition-new(product-photo) { height: 100%; object-fit: cover; overflow: hidden; }
+
+/* Смена темы: новая тема раскрывается кругом от кнопки (анимацию задаёт theme.js). */
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.theme-switching::view-transition-group(site-header) { animation-duration: 0s; }
 
 /* Контейнер переходов. */
 [data-transition="container"] { display: flex; flex-direction: column; flex: 1; }

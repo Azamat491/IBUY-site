@@ -6,6 +6,7 @@
   <title>{% block title %}IBUY — вещи под заказ и в наличии{% endblock %}</title>
   <meta name="description" content="{% block description %}IBUY — ресейл и байер. Вещи под заказ и в наличии. Привезём из Китая и Южной Кореи.{% endblock %}">
   <meta name="theme-color" content="#070707">
+  <script>try{var t=localStorage.getItem("ibuy-theme");if(t==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#F6F8F7"}}catch(e){}</script>
   <link rel="canonical" href="{{ request.build_absolute_uri }}">
   <meta property="og:site_name" content="IBUY">
   <meta property="og:title" content="{% block og_title %}IBUY — вещи под заказ и в наличии{% endblock %}">
@@ -37,7 +38,15 @@
       </nav>
       <div class="header__actions">
         <a class="btn btn--mint btn--sm btn--write" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener" data-animate="magnetic">написать</a>
-        <a class="icon-btn" href="{% url 'shop:catalog' %}#search" aria-label="Поиск" data-animate="magnetic"><svg aria-hidden="true"><use href="#i-search"/></svg></a>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Светлая тема" hidden>
+          <svg class="theme-toggle__sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="theme-toggle__moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <a class="icon-btn header__search" href="{% url 'shop:catalog' %}#search" aria-label="Поиск" data-animate="magnetic"><svg aria-hidden="true"><use href="#i-search"/></svg></a>
+        <a class="icon-btn" href="{% url 'favorites:list' %}" aria-label="Избранное" data-animate="magnetic">
+          <svg aria-hidden="true"><use href="#i-heart"/></svg>
+          <span class="cart-count" data-fav-count data-count="{{ fav_count }}">{{ fav_count }}</span>
+        </a>
         <a class="icon-btn" href="{% url 'cart:detail' %}" data-cart-open data-drawer-url="{% url 'cart:drawer' %}" aria-label="Корзина" aria-controls="cart-drawer" data-animate="magnetic">
           <svg aria-hidden="true"><use href="#i-bag"/></svg>
           <span class="cart-count" data-cart-count data-count="{{ cart_count }}" aria-live="polite">{{ cart_count }}</span>
@@ -88,7 +97,7 @@
       </div>
       <div class="footer__bottom">
         <span>© IBUY, {% now "Y" %}</span>
-        <span><a class="link" href="{% url 'pages:offer' %}">оферта</a> · <a class="link" href="{% url 'pages:privacy' %}">конфиденциальность</a></span>
+        <span>@{{ TG_CHANNEL }}</span>
       </div>
     </div>
   </footer>

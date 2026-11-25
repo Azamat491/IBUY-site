@@ -15,7 +15,7 @@ export function flyToCart(form) {
   clone.removeAttribute("style");
   Object.assign(clone.style, {
     position: "fixed", left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px`,
-    objectFit: "cover", borderRadius: "16px", zIndex: 150, pointerEvents: "none", background: "var(--coal)",
+    objectFit: "cover", borderRadius: "16px", zIndex: 150, pointerEvents: "none", background: "var(--surface)",
   });
   document.body.append(clone);
 

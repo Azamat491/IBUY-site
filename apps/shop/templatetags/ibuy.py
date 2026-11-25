@@ -30,6 +30,11 @@ def plural(n, forms):
 
 
 @register.filter
+def in_set(value, collection):
+    return value in (collection or ())
+
+
+@register.filter
 def startswith(value, prefix):
     return bool(prefix) and str(value).startswith(str(prefix))
 
@@ -38,7 +43,7 @@ def startswith(value, prefix):
 def condition(product):
     """Шкала состояния 10 делений, как в брендбуке."""
     if product.is_new or product.condition is None:
-        return "новое"
+        return product.condition_label
     c = Decimal(product.condition)
     ticks = []
     for i in range(1, 11):

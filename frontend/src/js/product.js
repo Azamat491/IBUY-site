@@ -7,26 +7,35 @@ export function initProduct() {
     const slides = $$(".gallery__slide", main);
     const thumbs = $$("#gallery-thumbs button");
     const counter = $("#gallery-count");
+    const prev = $("#gallery-prev");
+    const next = $("#gallery-next");
+    let current = 0;
     const setActive = (i) => {
+      current = i;
       thumbs.forEach((t, j) => t.setAttribute("aria-current", String(i === j)));
       if (counter) counter.textContent = `${i + 1} / ${slides.length}`;
+      if (prev) prev.disabled = i <= 0;
+      if (next) next.disabled = i >= slides.length - 1;
     };
-    thumbs.forEach((t, i) =>
-      t.addEventListener("click", () => {
-        main.scrollTo({ left: slides[i].offsetLeft, behavior: "smooth" });
-        setActive(i);
-      }),
-    );
+    const go = (i) => {
+      if (!slides[i]) return;
+      main.scrollTo({ left: slides[i].offsetLeft, behavior: "smooth" });
+      setActive(i);
+    };
+    // Стрелки по бокам фото.
+    [prev, next].forEach((b) => b && (b.hidden = false));
+    prev?.addEventListener("click", () => go(current - 1));
+    next?.addEventListener("click", () => go(current + 1));
+    if (slides.length) setActive(0);
+    thumbs.forEach((t, i) => t.addEventListener("click", () => go(i)));
     let raf;
     main.addEventListener("scroll", () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(() => setActive(Math.round(main.scrollLeft / main.clientWidth)));
     });
     main.addEventListener("keydown", (e) => {
-      const i = Math.round(main.scrollLeft / main.clientWidth);
-      const next = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : null;
-      if (next === null || !slides[next]) return;
-      main.scrollTo({ left: slides[next].offsetLeft, behavior: "smooth" });
+      if (e.key === "ArrowRight") go(current + 1);
+      if (e.key === "ArrowLeft") go(current - 1);
     });
   }
 

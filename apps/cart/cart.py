@@ -17,16 +17,16 @@ class Cart:
     def add(self, variant, qty=1):
         key = str(variant.pk)
         current = self.data.get(key, 0)
-        if current >= variant.stock:
+        if current >= variant.max_qty:
             return False
-        new = min(current + qty, variant.stock)
+        new = min(current + qty, variant.max_qty)
         self.data[key] = new
         self.save()
         return True
 
     def set(self, variant, qty):
         key = str(variant.pk)
-        qty = min(max(int(qty), 0), variant.stock)
+        qty = min(max(int(qty), 0), variant.max_qty)
         if qty:
             self.data[key] = qty
         else:
@@ -52,7 +52,7 @@ class Cart:
         )
         lines, changed = [], False
         for v in variants:
-            qty = min(self.data[str(v.pk)], v.stock)
+            qty = min(self.data[str(v.pk)], v.max_qty)
             if qty <= 0 or v.product.status != Product.Status.AVAILABLE or not v.product.is_published:
                 self.data.pop(str(v.pk), None)
                 changed = True

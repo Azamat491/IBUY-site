@@ -15,6 +15,7 @@ def home(request):
     return render(request, "pages/home.html", {
         "fresh": with_cards(available.order_by("-is_featured", "-created"))[:8],
         "sale": with_cards(available.filter(old_price__isnull=False))[:4],
+        "preorder": with_cards(Product.objects.preorder().order_by("-is_featured", "-created"))[:4],
         "brands": Brand.objects.filter(is_featured=True, products__isnull=False).distinct(),
         "faq": FaqItem.objects.filter(is_published=True, on_home=True)[:6],
         "stats": stats,
