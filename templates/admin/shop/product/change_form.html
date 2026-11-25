@@ -1,0 +1,6 @@
+{% extends "admin/change_form.html" %}
+{% block after_field_sets %}
+  {{ block.super }}
+  {# Подсказки для поля «размер»: можно выбрать из списка или вписать свой. #}
+  <datalist id="ibuy-sizes">{% for s in size_suggestions %}<option value="{{ s }}">{% endfor %}</datalist>
+{% endblock %}

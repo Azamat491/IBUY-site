@@ -1,0 +1,16 @@
+{% extends "pages/_simple.html" %}
+{% block page_id %}contacts{% endblock %}
+{% block title %}Контакты — IBUY{% endblock %}
+{% block panel_class %} mint{% endblock %}
+{% block corner %}telegram{% endblock %}
+{% block corner_bottom %}контакты{% endblock %}
+{% block heading %}Контакты{% endblock %}
+{% block body %}
+{% include "pages/_backcard.html" %}
+<dl class="facts" style="margin-top:36px">
+  <div><dt>канал</dt><dd><a href="{{ TG_CHANNEL_URL }}" target="_blank" rel="noopener">@{{ TG_CHANNEL }}</a></dd></div>
+  <div><dt>консультант</dt><dd><a href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener">@{{ TG_ADMIN }}</a></dd></div>
+  <div><dt>под заказ</dt><dd><a href="{% url 'leads:order' %}">заявка</a></dd></div>
+  <div><dt>продать вещь</dt><dd><a href="{% url 'leads:sell' %}">заявка</a></dd></div>
+</dl>
+{% endblock %}

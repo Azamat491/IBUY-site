@@ -1,0 +1,12 @@
+{% load ibuy %}
+{% with active=product.pk|in_set:fav_ids %}
+<form class="fav{% if big %} fav--big{% endif %}" method="post" action="{% url 'favorites:toggle' %}" data-fav-form>
+  {% csrf_token %}
+  <input type="hidden" name="product" value="{{ product.pk }}">
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button class="fav__btn" type="submit" aria-pressed="{{ active|yesno:'true,false' }}"
+          aria-label="{% if active %}Убрать из избранного{% else %}В избранное{% endif %}: {{ product.full_title }}">
+    <svg aria-hidden="true"><use href="#i-heart"/></svg>{% if big %}<span>{% if active %}в избранном{% else %}в избранное{% endif %}</span>{% endif %}
+  </button>
+</form>
+{% endwith %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block page_id %}brands{% endblock %}
+{% block title %}Бренды А–Я — IBUY{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>бренды</span></div>
+    <div class="panel-body">
+      <div class="panel-head"><h1 class="display" data-animate="page-title">Бренды</h1><p class="cap">Все бренды, которые сейчас есть в наличии.</p></div>
+      <div class="az" data-animate="stagger">
+        {% for letter, items in groups %}
+          <div class="az__group">
+            <p class="az__letter">{{ letter }}</p>
+            {% for b in items %}<a href="{{ b.get_absolute_url }}">{{ b.name }} <small>{{ b.n }}</small></a>{% endfor %}
+          </div>
+        {% empty %}
+          <p class="empty">Пока пусто.</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="corners corners--bottom"><span>А–Я</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+{% endblock %}

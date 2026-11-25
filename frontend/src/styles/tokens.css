@@ -1,0 +1,72 @@
+/* Дизайн-токены IBUY.
+   Основа — брендбук IBUY × =DDAPE: мятный + чёрный, подписи по углам,
+   технические чертежи, таблицы через «|». */
+:root {
+  --mint: #B0DED3;
+  --mint-deep: #9FCBC0;
+  --mint-soft: rgba(176, 222, 211, .12);
+  --black: #070707;
+  --coal: #111312;
+  --coal-2: #181B1A;
+  --white: #F3F6F5;
+  --grey: #8C9491;
+  --grey-2: #5E6663;
+  --danger: #FF8A7A;
+
+  --line-dark: rgba(243, 246, 245, .14);
+  --line-dark-strong: rgba(243, 246, 245, .32);
+  --line-mint: rgba(7, 7, 7, .22);
+
+  --font-display: "Unbounded", "Arial Black", Impact, sans-serif;
+  --font-body: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius: 18px;
+  --radius-sm: 10px;
+  --header-h: 60px;
+  --wrap: 1320px;
+  --gutter: 20px;
+
+  /* Движение. Сложные анимации (GSAP) будут читать эти же значения. */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-fast: .15s;
+  --dur: .3s;
+  --dur-slow: .6s;
+
+  /* --- Тема. Брендовые --black/--white/--mint постоянны (чёрный — «чернила» на мятном).
+     Ниже — цвета, которые меняются вместе с темой. По умолчанию тёмная. --- */
+  --bg: #070707;
+  --fg: #F3F6F5;
+  --surface: #111312;
+  --surface-2: #181B1A;
+  --muted: #8C9491;
+  --muted-2: #5E6663;
+  --line: rgba(243, 246, 245, .14);
+  --line-strong: rgba(243, 246, 245, .32);
+  --accent-text: #B0DED3;     /* мятный как текст и линии на фоне страницы */
+  --header-bg: rgba(7, 7, 7, .86);
+  --tick-off: #2E3331;
+
+  color-scheme: dark;
+}
+
+/* Светлая тема: белый фон, чёрный текст, мятный остаётся акцентом. */
+:root[data-theme="light"] {
+  --bg: #F6F8F7;
+  --fg: #070707;
+  --surface: #FFFFFF;
+  --surface-2: #EBF0EE;
+  --muted: #5B6461;
+  --muted-2: #A3ACA9;
+  --line: rgba(7, 7, 7, .12);
+  --line-strong: rgba(7, 7, 7, .3);
+  --accent-text: #2B7A69;     /* мятный на белом не читается — берём глубокий бирюзовый */
+  --header-bg: rgba(246, 248, 247, .86);
+  --tick-off: #D3DBD8;
+  color-scheme: light;
+}
+
+@media (min-width: 900px) {
+  :root { --gutter: 32px; --header-h: 64px; }
+}

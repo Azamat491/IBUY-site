@@ -1,0 +1,5 @@
+{% extends "admin/change_list.html" %}
+{% block object-tools-items %}
+  <li><a href="{% url 'admin:shop_product_from_tg' %}" class="addlink">Добавить из Telegram</a></li>
+  {{ block.super }}
+{% endblock %}

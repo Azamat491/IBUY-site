@@ -1,0 +1,26 @@
+{% extends "pages/_simple.html" %}
+{% block page_id %}size-guide{% endblock %}
+{% block title %}Таблица размеров — IBUY{% endblock %}
+{% block corner %}размеры{% endblock %}
+{% block corner_bottom %}таблица размеров{% endblock %}
+{% block heading %}Размеры{% endblock %}
+{% block body %}
+<div class="prose" style="margin-bottom:36px">
+  <p>У ресейл-вещей размер указан как на бирке, а в скобках — как вещь сидит, например <span class="mono">L (M-L)</span>. Для обуви добавляем длину стельки: <span class="mono">44 (29 см)</span>. Нужны точные замеры — спросите <a href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener">консультанта</a>.</p>
+</div>
+<h2 class="display display--sm" style="margin-bottom:20px">Обувь</h2>
+<div class="table-scroll">
+  <table class="size-table">
+    <thead><tr><th>EU</th><th>RU</th><th>US (M)</th><th>стелька</th></tr></thead>
+    <tbody>
+      <tr><td>40</td><td>39</td><td>7</td><td>25,5 см</td></tr>
+      <tr><td>41</td><td>40</td><td>8</td><td>26,5 см</td></tr>
+      <tr><td>42</td><td>41</td><td>8,5–9</td><td>27 см</td></tr>
+      <tr><td>43</td><td>42</td><td>9,5–10</td><td>28 см</td></tr>
+      <tr><td>44</td><td>43</td><td>10,5</td><td>28,5 см</td></tr>
+      <tr><td>45</td><td>44</td><td>11,5</td><td>29,5 см</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="cap muted" style="margin-top:12px">Таблица ориентировочная: размерные сетки брендов отличаются.</p>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% load static ibuy %}<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}IBUY — вещи под заказ и в наличии{% endblock %}</title>
+  <meta name="description" content="{% block description %}IBUY — ресейл и байер. Вещи под заказ и в наличии. Привезём из Китая и Южной Кореи.{% endblock %}">
+  <meta name="theme-color" content="#070707">
+  <script>try{var t=localStorage.getItem("ibuy-theme");if(t==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#F6F8F7"}}catch(e){}</script>
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  <meta property="og:site_name" content="IBUY">
+  <meta property="og:title" content="{% block og_title %}IBUY — вещи под заказ и в наличии{% endblock %}">
+  {% block og_image %}{% endblock %}
+  <meta name="ibuy-intro" content="{% static 'img/intro-mountains.webp' %}|{% static 'img/intro-mountains-m.webp' %}">
+  <meta name="ibuy-channel" content="{{ TG_CHANNEL_URL }}">
+  <script>try{if(!sessionStorage.getItem("ibuy-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("intro-pending");var u=document.querySelector('meta[name="ibuy-intro"]').content.split("|"),l=document.createElement("link");l.rel="preload";l.as="image";l.href=innerWidth<700?u[1]:u[0];document.head.appendChild(l)}}catch(e){}</script>
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:ital,wght@0,400;0,500;0,600;1,300;1,400&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'dist/main.css' %}">
+  <script type="module" src="{% static 'dist/main.js' %}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" data-page="{% block page_id %}page{% endblock %}">
+  {% include "partials/sprite.html" %}
+  <a class="skip" href="#content">К содержимому</a>
+
+  <header class="header">
+    <div class="wrap">
+      <a class="logo" href="{% url 'pages:home' %}" aria-label="IBUY — на главную">
+        <svg viewBox="0 0 1036 190" aria-hidden="true"><use href="#ibuy-logo"/></svg>
+      </a>
+      <nav class="nav" id="nav" aria-label="Разделы">
+        {% for name, label in NAV %}{% url name as u %}
+          <a href="{{ u }}"{% if request.path|startswith:u %} aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}
+      </nav>
+      <div class="header__actions">
+        <a class="btn btn--mint btn--sm btn--write" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener" data-animate="magnetic">написать</a>
+        <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Светлая тема" hidden>
+          <svg class="theme-toggle__sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="theme-toggle__moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <a class="icon-btn header__search" href="{% url 'shop:catalog' %}#search" aria-label="Поиск" data-animate="magnetic"><svg aria-hidden="true"><use href="#i-search"/></svg></a>
+        <a class="icon-btn" href="{% url 'favorites:list' %}" aria-label="Избранное" data-animate="magnetic">
+          <svg aria-hidden="true"><use href="#i-heart"/></svg>
+          <span class="cart-count" data-fav-count data-count="{{ fav_count }}">{{ fav_count }}</span>
+        </a>
+        <a class="icon-btn" href="{% url 'cart:detail' %}" data-cart-open data-drawer-url="{% url 'cart:drawer' %}" aria-label="Корзина" aria-controls="cart-drawer" data-animate="magnetic">
+          <svg aria-hidden="true"><use href="#i-bag"/></svg>
+          <span class="cart-count" data-cart-count data-count="{{ cart_count }}" aria-live="polite">{{ cart_count }}</span>
+        </a>
+        <button class="icon-btn burger" id="burger" type="button" aria-label="Открыть меню" aria-controls="nav" aria-expanded="false" data-animate="magnetic">
+          <svg aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div data-transition="wrapper">
+    <main id="content" data-transition="container">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="wrap">
+      <div class="footer__grid">
+        <div class="footer__brand">
+          <a class="logo" href="{% url 'pages:home' %}" aria-label="IBUY"><svg viewBox="0 0 1036 190" aria-hidden="true"><use href="#ibuy-logo"/></svg></a>
+          <p class="cap">resale × buyer. Вещи под заказ и в наличии из Китая и Южной Кореи.</p>
+        </div>
+        <nav aria-label="Магазин">
+          <h3>магазин</h3>
+          <a href="{% url 'shop:catalog' %}">наличие</a>
+          <a href="{% url 'shop:brands' %}">бренды</a>
+        </nav>
+        <nav aria-label="Услуги">
+          <h3>услуги</h3>
+          <a href="{% url 'leads:order' %}">под заказ</a>
+          <a href="{% url 'leads:sell' %}">выкуп и реализация</a>
+          <a href="{% url 'pages:size_guide' %}">таблица размеров</a>
+        </nav>
+        <nav aria-label="Покупателям">
+          <h3>покупателям</h3>
+          <a href="{% url 'pages:delivery' %}">доставка и оплата</a>
+          <a href="{% url 'pages:faq' %}">вопросы</a>
+          <a href="{% url 'pages:about' %}">о нас</a>
+        </nav>
+        <nav aria-label="Связаться">
+          <h3>связаться</h3>
+          <a href="{{ TG_CHANNEL_URL }}" target="_blank" rel="noopener">@{{ TG_CHANNEL }}</a>
+          <a href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener">@{{ TG_ADMIN }}</a>
+          <a href="{% url 'pages:contacts' %}">контакты</a>
+        </nav>
+      </div>
+      <div class="footer__bottom">
+        <span>© IBUY, {% now "Y" %}</span>
+        <span>@{{ TG_CHANNEL }}</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="drawer-overlay" id="cart-overlay" hidden></div>
+  <aside class="drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-title" aria-hidden="true">
+    <div class="drawer__head">
+      <h2 id="cart-title">Корзина</h2>
+      <button class="icon-btn" id="cart-close" type="button" aria-label="Закрыть корзину" data-animate="magnetic"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="drawer__body" id="cart-drawer-body"></div>
+  </aside>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

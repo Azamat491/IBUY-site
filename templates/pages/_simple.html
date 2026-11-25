@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel{% block panel_class %}{% endblock %}">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>{% block corner %}{% endblock %}</span></div>
+    <div class="panel-body">
+      <ol class="crumbs"><li><a href="{% url 'pages:home' %}">главная</a></li></ol>
+      <h1 class="display" style="margin:14px 0 32px" data-animate="page-title">{% block heading %}{% endblock %}</h1>
+      {% block body %}{% endblock %}
+    </div>
+    <div class="corners corners--bottom"><span>{% block corner_bottom %}{% endblock %}</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+{% block after %}{% endblock %}
+{% endblock %}

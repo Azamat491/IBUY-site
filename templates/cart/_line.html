@@ -1,0 +1,19 @@
+{% load ibuy %}
+<div class="line">
+  <a class="line__media" href="{{ line.product.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+    {% with img=line.product.main_image %}
+      {% if img %}<img src="{{ img.image.url }}" alt="" loading="lazy">{% else %}{% sketch line.product.sketch_kind %}{% endif %}
+    {% endwith %}
+  </a>
+  <div>
+    <a class="line__title" href="{{ line.product.get_absolute_url }}">{{ line.product.full_title }}</a>
+    <p class="line__meta">размер {{ line.variant.size }}{% if line.qty > 1 %} · × {{ line.qty }}{% endif %}</p>
+    <form method="post" action="{% url 'cart:update' %}" data-cart-form="update" {% if reload %}data-reload{% endif %}>
+      {% csrf_token %}
+      <input type="hidden" name="variant" value="{{ line.variant.pk }}">
+      <input type="hidden" name="qty" value="0">
+      <button class="line__remove" type="submit">удалить</button>
+    </form>
+  </div>
+  <p class="line__price">{{ line.total|rub }}</p>
+</div>

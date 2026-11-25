@@ -1,0 +1,131 @@
+{% extends "base.html" %}{% load ibuy %}
+{% block page_id %}product{% endblock %}
+{% block title %}{{ product.full_title }} — {{ product.price|rub }} | IBUY{% endblock %}
+{% block og_title %}{{ product.full_title }} — {{ product.price|rub }}{% endblock %}
+{% block description %}{{ product.full_title }}, размер {{ product.size_labels|join:", " }}, состояние {% if product.is_new %}новое{% else %}{{ product.condition|floatformat:"-1" }}/10{% endif %}. {{ product.price|rub }}. В наличии в IBUY.{% endblock %}
+{% block og_image %}{% with img=product.main_image %}{% if img %}<meta property="og:image" content="{% absolute request img.image.url %}">{% endif %}{% endwith %}{% endblock %}
+{% block head %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","name":"{{ product.full_title|escapejs }}",{% if product.brand %}"brand":{"@type":"Brand","name":"{{ product.brand.name|escapejs }}"},{% endif %}"offers":{"@type":"Offer","priceCurrency":"RUB","price":"{{ product.price }}","itemCondition":"https://schema.org/{% if product.is_new %}NewCondition{% else %}UsedCondition{% endif %}","availability":"https://schema.org/{% if product.is_available %}InStock{% else %}SoldOut{% endif %}"}}
+</script>
+{% endblock %}
+{% block content %}
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>{% if product.tg_post_id %}пост {{ product.tg_post_id }}{% else %}@{{ TG_CHANNEL }}{% endif %}</span></div>
+    <ol class="crumbs" style="margin-top:28px">
+      <li><a href="{% url 'pages:home' %}">главная</a></li>
+      {% if product.is_preorder %}<li><a href="{% url 'shop:preorder' %}">под заказ</a></li>{% else %}<li><a href="{% url 'shop:catalog' %}">наличие</a></li>{% endif %}
+      {% if product.category %}<li><a href="{% if product.is_preorder %}{% url 'shop:preorder' %}?cat={{ product.category.slug }}{% else %}{{ product.category.get_absolute_url }}{% endif %}">{{ product.category.name|lower }}</a></li>{% endif %}
+      {% if product.brand %}<li><a href="{{ product.brand.get_absolute_url }}">{{ product.brand.name }}</a></li>{% endif %}
+    </ol>
+
+    <div class="product">
+      <div class="gallery" data-animate="gallery">
+        {% with imgs=product.images.all %}
+        <div class="gallery__stage">
+        <div class="gallery__main" id="gallery-main" tabindex="0" aria-label="Фото товара, листайте" {% if product.images.all|length > 1 %}data-cursor="листать"{% endif %}>
+          {% for img in imgs %}
+            <div class="gallery__slide"><img {% if forloop.first %}style="view-transition-name: product-photo" {% endif %}src="{{ img.image.url }}" alt="{{ img.alt|default:product.full_title }}{% if not forloop.first %}, фото {{ forloop.counter }}{% endif %}" {% if not forloop.first %}loading="lazy"{% endif %} decoding="async"></div>
+          {% empty %}
+            <div class="gallery__slide" style="view-transition-name: product-photo">{% sketch product.sketch_kind product.size_labels|join:", " %}</div>
+          {% endfor %}
+        </div>
+        {% if imgs|length > 1 %}
+          {# Стрелки включает JS; без него фото листаются свайпом и миниатюрами. #}
+          <button class="gallery__arrow gallery__arrow--prev" id="gallery-prev" type="button" aria-label="Предыдущее фото" hidden><svg aria-hidden="true"><use href="#i-arrow-l"/></svg></button>
+          <button class="gallery__arrow gallery__arrow--next" id="gallery-next" type="button" aria-label="Следующее фото" hidden><svg aria-hidden="true"><use href="#i-arrow-r"/></svg></button>
+        {% endif %}
+        </div>
+        {% if imgs|length > 1 %}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0">
+            <div class="gallery__thumbs" id="gallery-thumbs">
+              {% for img in imgs %}<button type="button" aria-label="Фото {{ forloop.counter }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"><img src="{{ img.image.url }}" alt="" loading="lazy"></button>{% endfor %}
+            </div>
+            <span class="gallery__count" id="gallery-count">1 / {{ imgs|length }}</span>
+          </div>
+        {% elif not imgs %}
+          <p class="cap muted">Живые фото — {% if product.tg_post_id %}<a class="link-mint" href="{{ TG_CHANNEL_URL }}/{{ product.tg_post_id }}" target="_blank" rel="noopener">в посте канала</a>{% else %}у <a class="link-mint" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener">консультанта</a>{% endif %}.</p>
+        {% endif %}
+        {% endwith %}
+      </div>
+
+      <div class="pinfo">
+        <div>
+          <p class="brand-label">{% if product.brand %}<a href="{{ product.brand.get_absolute_url }}" style="text-decoration:none">{{ product.brand.name }}</a>{% else %}IBUY{% endif %}</p>
+          <h1 class="pinfo__title" data-animate="page-title">{{ product.display_title }}</h1>
+          {% if product.is_preorder %}<p class="cap muted" style="margin-top:8px">под заказ{% if product.origin %} · везём из: {{ product.get_origin_display }}{% endif %}</p>{% endif %}
+        </div>
+
+        <p class="price{% if product.discount %} price--sale{% endif %}">
+          <span class="price__now">{{ product.price|rub }}</span>
+          {% if product.discount %}<s class="price__was"><span class="sr">было </span>{{ product.old_price|rub }}</s><span class="badge" style="position:static">−{{ product.discount }}%</span>{% endif %}
+          {% if product.is_preorder %}<span class="price__note">без учёта доставки</span>{% endif %}
+        </p>
+        {% if product.is_preorder %}
+          <div class="notice"><span aria-hidden="true">i</span><p>Вещь <b>под заказ</b>: выкупим её после оплаты и привезём{% if product.origin == "cn" %} из Китая — обычной доставкой 900 ₽/кг (15–18 дней) или авиа 3 400 ₽/кг (2–4 дня) до Москвы{% elif product.origin == "kr" %} из Южной Кореи — стоимость доставки консультант рассчитает индивидуально{% endif %}. Цена актуальна 7 дней.</p></div>
+        {% endif %}
+
+        <dl class="spec">
+          <div><dt>состояние</dt><dd>{% condition product %}</dd></div>
+          {% if product.condition_note %}<div><dt>комплект</dt><dd>{{ product.condition_note }}</dd></div>{% endif %}
+          {% if product.category %}<div><dt>категория</dt><dd>{{ product.category.name|lower }}</dd></div>{% endif %}
+          {% for k, v in product.measurement_rows %}<div><dt>{{ k|lower }}</dt><dd>{{ v }}</dd></div>{% endfor %}
+        </dl>
+
+        {% if product.is_available %}
+          <form class="buy" method="post" action="{% url 'cart:add' %}" data-cart-form="add">
+            {% csrf_token %}
+            <fieldset class="sizes" style="border:0;margin:0;padding:0">
+              <legend class="sr">Размер</legend>
+              <div class="sizes__head"><span aria-hidden="true">размер</span><a class="link" href="{% url 'pages:size_guide' %}">таблица размеров</a></div>
+              <div class="chips">
+                {% for v in product.variants.all %}
+                  {% with ok=v.max_qty %}
+                  <label class="chip{% if not ok %} is-disabled{% endif %}">
+                    <input type="radio" name="variant" value="{{ v.pk }}" data-size="{{ v.size }}" required {% if not ok %}disabled{% endif %} {% if product.variants.all|length == 1 and ok %}checked{% endif %}>{{ v.size }}
+                  </label>
+                  {% endwith %}
+                {% endfor %}
+              </div>
+            </fieldset>
+            <div class="buy__row">
+              <button class="btn btn--mint" type="submit" data-animate="magnetic">в корзину</button>
+              {% tg_order_text product as tg_text %}
+              <a class="btn btn--ghost" href="{% tg_link TG_ADMIN tg_text %}" target="_blank" rel="noopener" data-tg-order="{% tg_order_text product '{size}' %}" data-animate="magnetic">заказать в telegram</a>
+            </div>
+            {% if product.tg_post_id %}<a class="link" href="{{ TG_CHANNEL_URL }}/{{ product.tg_post_id }}" target="_blank" rel="noopener">фото и видео в канале →</a>{% endif %}
+          </form>
+          {% include "shop/_fav.html" with big=1 %}
+        {% else %}
+          {% include "shop/_fav.html" with big=1 %}
+          <div class="sold-note">
+            <p>Эта вещь {{ product.get_status_display }}. Можем найти такую же под заказ.</p>
+            <a class="btn btn--mint btn--sm" style="margin-top:12px" href="{% url 'leads:order' %}?item={{ product.full_title|urlencode }}" data-animate="magnetic">заказать похожую</a>
+          </div>
+        {% endif %}
+
+        <div class="acc">
+          {% if product.description %}<details open><summary>Описание</summary><div class="acc__body">{{ product.description|linebreaks }}</div></details>{% endif %}
+          <details><summary>Доставка и оплата</summary><div class="acc__body">
+            <p>Оплата в рублях, долларах или юанях: карты РФ, криптовалюта, Alipay. Реквизиты консультант пришлёт после подтверждения заказа.</p>
+            <p>По России отправляем СДЭКом или Яндекс Доставкой, доставку оплачивает покупатель.</p>
+            <p><a href="{% url 'pages:delivery' %}">Подробнее о доставке и оплате</a></p>
+          </div></details>
+          <details><summary>Состояние</summary><div class="acc__body">
+            <p>Состояние указано по 10-балльной шкале. Живые фото — в посте канала.</p>
+            <p>Нужны дополнительные фото или замеры — <a href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener">спросите консультанта</a>.</p>
+          </div></details>
+        </div>
+      </div>
+    </div>
+
+    {% if related %}
+      <div class="panel-head" style="margin-top:72px"><h2 class="display display--sm" data-animate="page-title">Может понравиться</h2><a class="link" href="{% url 'shop:catalog' %}">всё наличие →</a></div>
+      <div class="grid" data-animate="stagger">{% for product in related %}{% include "shop/_card.html" %}{% endfor %}</div>
+    {% endif %}
+
+    <div class="corners corners--bottom"><span>{{ product.brand.name|default:"IBUY" }}</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+{% endblock %}

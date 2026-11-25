@@ -1,0 +1,36 @@
+{% load ibuy %}
+<article class="card{% if product.is_preorder %} card--preorder{% endif %}" data-cursor="смотреть" data-animate="tilt">
+  {# Ссылка накрывает всю карточку: кликнуть можно в любое место. #}
+  <a class="card__link" href="{{ product.get_absolute_url }}" aria-label="{{ product.full_title }}, {{ product.price|rub }}"></a>
+  <div class="card__top">
+    <span>{% if product.is_preorder %}под заказ{% if product.origin %} · {{ product.get_origin_display|lower }}{% endif %}{% elif product.tg_post_id %}пост {{ product.tg_post_id }}{% else %}IBUY{% endif %}</span>
+    <span>{{ product.category.name|lower|default:"" }}</span>
+  </div>
+  <div class="card__media">
+    {% with imgs=product.images.all %}
+      {% if imgs %}
+        <img src="{{ imgs.0.image.url }}" alt="{{ imgs.0.alt|default:product.full_title }}" loading="lazy" decoding="async">
+        {% if imgs|length > 1 %}<img src="{{ imgs.1.image.url }}" alt="" loading="lazy" decoding="async">{% endif %}
+      {% else %}
+        {% sketch product.sketch_kind product.size_labels|join:", " %}
+      {% endif %}
+    {% endwith %}
+    {% if not product.is_available %}<span class="badge badge--sold">{{ product.get_status_display }}</span>
+    {% elif product.discount %}<span class="badge">−{{ product.discount }}%</span>
+    {% elif product.is_new %}<span class="badge">new</span>{% endif %}
+    {% include "shop/_fav.html" %}
+  </div>
+  <div class="card__body">
+    <p class="brand-label">{{ product.brand.name|default:"IBUY" }}</p>
+    <h3 class="card__name">{{ product.display_title }}</h3>
+    <dl class="card__spec">
+      <div><dt>Состояние:</dt><dd>{{ product.condition_label }}</dd></div>
+      {% with sizes=product.size_labels %}{% if sizes %}<div><dt>Размер:</dt><dd>{{ sizes|join:", " }}</dd></div>{% endif %}{% endwith %}
+    </dl>
+    <p class="price{% if product.discount %} price--sale{% endif %}">
+      <span class="price__now">{{ product.price|rub }}</span>
+      {% if product.discount %}<s class="price__was"><span class="sr">было </span>{{ product.old_price|rub }}</s>{% endif %}
+      {% if product.is_preorder %}<span class="price__note">без доставки</span>{% endif %}
+    </p>
+  </div>
+</article>

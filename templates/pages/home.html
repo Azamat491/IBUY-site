@@ -1,0 +1,156 @@
+{% extends "base.html" %}{% load ibuy %}
+{% block page_id %}home{% endblock %}
+{% block content %}
+<section class="panel mint hero">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>CN · KR → RU</span></div>
+    <div class="panel-body">
+      <h1 class="mark" data-animate="hero-mark">
+        <span class="sr">IBUY — resale × buyer</span>
+        <svg viewBox="0 -150 1036 340" aria-hidden="true">
+          {% for x, w in hero_bars %}<rect data-bar x="{{ x }}" y="-150" width="{{ w }}" height="153" fill="url(#fade-up)"/>{% endfor %}
+          <use href="#ibuy-logo" x="0" y="0" width="1036" height="190"/>
+        </svg>
+        <svg class="mark__below" viewBox="0 0 1036 120" aria-hidden="true">
+          {% for x, w in hero_bars %}<rect data-bar x="{{ x }}" y="0" width="{{ w }}" height="120" fill="url(#fade-down)"/>{% endfor %}
+        </svg>
+      </h1>
+      <p class="hero__tagline">resale × buyer</p>
+      <p class="lede">Вещи под заказ и в наличии. Привезём из Китая и Южной Кореи.</p>
+      <div class="cta">
+        <a class="btn btn--black" href="{% url 'shop:catalog' %}" data-animate="magnetic">смотреть наличие</a>
+        <a class="btn" href="{% url 'leads:order' %}" data-animate="magnetic">заказать свою вещь</a>
+      </div>
+    </div>
+    <div class="corners corners--bottom"><span>вещи под заказ и в наличии</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+
+{% if brands %}
+<div class="marquee" data-animate="marquee" aria-label="Бренды в наличии">
+  <div class="marquee__track">
+    {% for _ in "12" %}
+      <div class="marquee__group"{% if not forloop.first %} aria-hidden="true"{% endif %}>
+        {% for b in brands %}<a href="{{ b.get_absolute_url }}"{% if not forloop.parentloop.first %} tabindex="-1"{% endif %}>{{ b.name }}</a>{% endfor %}
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>@{{ TG_CHANNEL }}</span></div>
+    <div class="panel-body">
+      <dl class="facts" data-animate="reveal">
+        <div><dt>в наличии</dt><dd>{{ stats.n }} {{ stats.n|plural:"позиция,позиции,позиций" }}</dd></div>
+        <div><dt>цены</dt><dd>{% if stats.lo %}от {{ stats.lo|rub }}{% else %}—{% endif %}</dd></div>
+        <div><dt>из китая до мск</dt><dd>от 2 дней</dd></div>
+        <div><dt>telegram-канал</dt><dd>2 100+ подписчиков</dd></div>
+      </dl>
+
+      <div class="panel-head" style="margin-top:48px">
+        <h2 class="display" data-animate="page-title">Новое в наличии</h2>
+        <a class="link" href="{% url 'shop:catalog' %}">всё наличие →</a>
+      </div>
+      <div class="grid" data-animate="stagger">
+        {% for product in fresh %}{% include "shop/_card.html" %}{% empty %}
+          <p class="empty">Скоро здесь появятся вещи. Пока загляните в <a class="link-mint" href="{{ TG_CHANNEL_URL }}">канал</a>.</p>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="corners corners--bottom"><span>наличие</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+
+{% if preorder %}
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>代购 · 구매대행</span></div>
+    <div class="panel-body" style="padding-top:28px">
+      <div class="panel-head">
+        <div>
+          <h2 class="display" data-animate="page-title">Под заказ</h2>
+          <p class="cap muted" style="margin-top:10px">Выкупим после оплаты и привезём. Цены без учёта доставки.</p>
+        </div>
+        <a class="link" href="{% url 'shop:preorder' %}">все вещи под заказ →</a>
+      </div>
+      <div class="grid" data-animate="stagger">
+        {% for product in preorder %}{% include "shop/_card.html" %}{% endfor %}
+      </div>
+    </div>
+    <div class="corners corners--bottom"><span>под заказ</span><span>CN · KR → RU</span></div>
+  </div>
+</section>
+{% endif %}
+
+<section class="panel coal">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>услуги</span></div>
+    <div class="panel-body">
+      <div class="services" data-animate="stagger">
+        <a class="service" href="{% url 'shop:catalog' %}">
+          <span class="service__n">01 |</span><h3>Наличие</h3>
+          <p>Вещи с оценкой состояния по 10-балльной шкале и живыми фото в канале.</p><span class="arr">→</span>
+        </a>
+        <a class="service" href="{% url 'shop:preorder' %}">
+          <span class="service__n">02 |</span><h3>Под заказ</h3>
+          <p>Подборки вещей из Китая и Южной Кореи — или найдём нужную модель по вашей заявке.</p><span class="arr">→</span>
+        </a>
+        <a class="service" href="{% url 'leads:sell' %}">
+          <span class="service__n">03 |</span><h3>Выкуп и реализация</h3>
+          <p>Купим вашу вещь или возьмём её на продажу через IBUY.</p><span class="arr">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel mint">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>代购 · 구매대행</span></div>
+    <div class="panel-body split">
+      <div>
+        <h2 class="display" data-animate="page-title">Как заказать</h2>
+        <p class="cap">Нужной вещи нет в наличии? Найдём и привезём её из Китая или Южной Кореи.</p>
+      </div>
+      <ol class="steps" data-animate="stagger">
+        <li><span class="n">01 |</span><b>Пришлите вещь</b><p>фото или ссылку на модель и ваш размер</p></li>
+        <li><span class="n">02 |</span><b>Получите расчёт</b><p>консультант назовёт цену и сроки доставки</p></li>
+        <li><span class="n">03 |</span><b>Привезём заказ</b><p>выкупим вещь и доставим её в Россию</p></li>
+      </ol>
+    </div>
+    <div class="cta" style="justify-content:flex-start;margin-top:28px">
+      <a class="btn btn--black" href="{% url 'leads:order' %}" data-animate="magnetic">оставить заявку</a>
+      <a class="btn" href="{{ TG_ADMIN_URL }}" target="_blank" rel="noopener" data-animate="magnetic">написать консультанту</a>
+    </div>
+    <div class="corners corners--bottom"><span>под заказ</span><span>telegram</span></div>
+  </div>
+</section>
+
+{% if faq %}
+<section class="panel">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>@{{ TG_ADMIN }}</span></div>
+    <div class="panel-body">
+      <div class="panel-head"><h2 class="display" data-animate="page-title">Вопросы</h2><a class="link" href="{% url 'pages:faq' %}">все вопросы →</a></div>
+      <div class="acc" data-animate="stagger">
+        {% for item in faq %}
+          <details><summary>{{ item.question }}</summary><div class="acc__body">{{ item.answer|linebreaks|urlize }}</div></details>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="panel mint">
+  <div class="wrap">
+    <div class="corners"><span>IBUY</span><span>telegram</span></div>
+    <div class="panel-body">
+      {% include "pages/_backcard.html" %}
+    </div>
+    <div class="corners corners--bottom"><span>контакты</span><span>{% now "Y" %}</span></div>
+  </div>
+</section>
+{% endblock %}
